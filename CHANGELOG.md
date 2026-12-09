@@ -2,6 +2,14 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.8 – 09.12.2026
+- Schwebende Leiste mit SVG-Icons statt Emoji (Teil-Anpassung ans Maggie-Design)
+
+## V1.7 – 09.12.2026
+- Eingebautes Logbuch (Mehr → Logbuch): Start, Netz, Fehler, Backup, Import
+- Bewegung reduzieren (Systemeinstellung) wird beachtet
+- Tippflächen mindestens 44 px (Knöpfe, Felder, Hilfe, Favorit-Herz)
+
 ## V1.6 – 15.11.2026
 - Handschrift-Import: Die App fragt bei Gemini ab, welche Modelle aktuell verfügbar sind, und nutzt automatisch das passende (abgeschaltete Modelle verursachten Fehler 404)
 
