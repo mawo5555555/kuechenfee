@@ -41,7 +41,7 @@ button{cursor:pointer}
 .btn.sm{padding:8px 13px;font-size:14px;border-radius:11px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
-input[type=text],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);outline:none}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=search],select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
 textarea{min-height:120px;resize:vertical;line-height:1.5}
 label{display:block;font-size:13px;color:var(--mut);margin:16px 0 5px;font-weight:650;letter-spacing:.02em}
@@ -95,7 +95,6 @@ nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-b
 nav .in{display:flex;width:100%;max-width:820px}
 nav a{flex:1;min-height:48px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .25s,color .25s;text-align:center;text-decoration:none;color:var(--mut);font-size:12px;padding:3px 0;position:relative;font-weight:650}
 nav a span{display:block;line-height:0}nav a svg{display:block}
-nav a.on{background:var(--acc-soft)}
 nav a.on{color:var(--acc2)}
 .badge{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;min-width:18px;line-height:18px}
 .fab{position:fixed;right:20px;bottom:calc(98px + env(safe-area-inset-bottom));height:58px;padding:0 22px 0 18px;border-radius:29px;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(226,114,91,.5);z-index:15;display:flex;align-items:center;gap:8px}
@@ -121,30 +120,71 @@ nav a.on{color:var(--acc2)}
 .cook .hd{display:flex;align-items:center;gap:10px}
 .cook .bar{height:6px;background:var(--line);border-radius:99px;margin:14px 0;overflow:hidden}
 .cook .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .25s}
-.cook .body{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.cook .body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;overscroll-behavior:contain}
+.cook .body>*{flex:none}.cook .body>:first-child{margin-top:auto}.cook .body>:last-child{margin-bottom:auto}
 .cook .big{font-size:clamp(22px,5.4vw,34px);line-height:1.4;font-family:var(--serif)}
 .cook .cnt{color:var(--acc2);font-weight:700;margin-bottom:12px}
 .cook .ft{display:flex;gap:10px;margin-top:12px}
 .cook .ft .btn{flex:1;padding:17px}
 #timers{position:fixed;left:0;right:0;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;z-index:80;pointer-events:none}
-.timer{pointer-events:auto;background:#33271f;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-weight:650;box-shadow:var(--shadow)}
+.timer small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.timer span,.timer button{flex:none}
+.timer button{min-width:36px;min-height:36px}
+.timer{max-width:calc(100vw - 24px);pointer-events:auto;background:#33271f;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-weight:650;box-shadow:var(--shadow)}
 .timer.fin{background:var(--acc);animation:pulse 1s infinite}
 .timer button{border:0;border-radius:99px;background:rgba(255,255,255,.2);color:inherit;padding:4px 10px}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .tbtn{display:inline-flex;margin:8px 8px 0 0}
 .sheet-bg{position:fixed;inset:0;background:rgba(30,15,5,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:820px;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:up .2s}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet{background:var(--bg);width:100%;max-width:820px;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
 .sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 12px}
 .act{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
 .act .e{font-size:28px;width:46px;height:46px;border-radius:14px;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;flex:none}
 .act b{display:block}
 .act small{color:var(--mut)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-delay:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* V1.9: Bewegung und Glas wie in der Maggie-App (Farben bleiben hell) */
+#app{padding-top:calc(14px + env(safe-area-inset-top) + var(--th,0px))}
+.cook{padding-top:calc(14px + env(safe-area-inset-top) + var(--th,0px))}
+nav .in{position:relative}
+nav .zeiger{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:18px;background:var(--acc-soft);transition:transform .45s cubic-bezier(.3,1.3,.4,1),opacity .25s;pointer-events:none}
+nav a{z-index:1}
+nav a svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+nav a.on svg{transform:translateY(-1px) scale(1.1)}
+nav a:active svg{transform:scale(.85)}
+.badge{font-style:normal}
+.badge.neu{animation:hops .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes hops{from{transform:scale(.3)}}
+.btn,.tile .e,.circ,.back,.act,.stepper button,.heart{transition:transform .2s cubic-bezier(.3,1.5,.5,1),background-color .2s,border-color .2s,color .2s}
+.btn:active:not(:disabled),.circ:active,.back:active,.act:active,.stepper button:active,.heart:active{transform:scale(.93)}
+.tile:active .e{transform:scale(.9)}
+.heart.pop,.circ.pop{animation:herz .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes herz{40%{transform:scale(1.3)}}
+#app.neu>*{animation:auftauchen .5s cubic-bezier(.2,1,.3,1) backwards}
+#app.neu>:nth-child(2){animation-delay:35ms}#app.neu>:nth-child(3){animation-delay:70ms}#app.neu>:nth-child(4){animation-delay:105ms}#app.neu>:nth-child(5){animation-delay:140ms}#app.neu>:nth-child(n+6){animation-delay:175ms}
+#app.neu .card{animation:auftauchen .55s cubic-bezier(.2,1,.3,1) backwards;animation-delay:calc(min(var(--i,0),9) * 40ms + 100ms)}
+@keyframes auftauchen{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.cook{animation:einblenden .25s}
+.cook .body.vor>*{animation:rein-r .35s cubic-bezier(.2,1,.3,1)}
+.cook .body.zurueck>*{animation:rein-l .35s cubic-bezier(.2,1,.3,1)}
+@keyframes rein-r{from{opacity:0;transform:translateX(40px)}}
+@keyframes rein-l{from{opacity:0;transform:translateX(-40px)}}
+@keyframes einblenden{from{opacity:0}}
+.sheet-bg{animation:einblenden .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{max-height:90dvh;overflow:auto;animation:hoch .38s cubic-bezier(.2,1,.3,1)}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 14px}
+@keyframes hoch{from{transform:translateY(100%)}}
+.toast{animation:toast .3s cubic-bezier(.3,1.5,.5,1);display:flex;gap:14px;align-items:center;width:max-content}
+.toast button{border:0;background:none;color:var(--gold);font-weight:700;min-height:36px;margin:-8px -8px -8px 0;padding:0 8px}
+@keyframes toast{from{opacity:0;transform:translateX(-50%) translateY(14px)}}
+.timer{animation:toast2 .3s}.timer.fin{animation:pulse 1s infinite}
+@keyframes toast2{from{opacity:0;transform:translateY(-14px)}}
+.shop-item{min-height:52px}.shop-item span{flex:1;cursor:pointer;align-self:stretch;display:flex;align-items:center}
+.shop-item .x{min-width:44px;min-height:44px}
 /* Tippflächen >= 44 px */
 .btn{min-height:44px}.btn.sm{min-height:44px}.stepper button{min-height:44px;min-width:44px}
 .how summary{min-height:44px;display:flex;align-items:center}
-input[type=text],input[type=url],input[type=number],input[type=search],select{min-height:44px}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=search],select{min-height:44px}
 input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbox]){min-height:44px}
 .heart::after{content:"";position:absolute;inset:-4px}
 .logbuch{max-height:240px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--acc-soft);border-radius:12px;padding:10px;margin:8px 0;word-break:break-word}
@@ -159,8 +199,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '1.8';
-const VERSION_DATE = '09.12.2026';
+const VERSION = '1.9';
+const VERSION_DATE = '11.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
@@ -180,21 +220,26 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
 const decode = s => { const t = document.createElement('textarea'); t.innerHTML = String(s ?? ''); return t.value; };
 
 /* Doppelte Sicherung: localStorage + IndexedDB (zweite Kopie im Browser) */
-const idbOpen = () => new Promise((res, rej) => { const r = indexedDB.open('kuechenfee', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-async function idbSet(k, v) { try { const d = await idbOpen(); d.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch {} }
+let idbP = null;
+const idbOpen = () => idbP || (idbP = new Promise((res, rej) => { const r = indexedDB.open('kuechenfee', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }).catch(e => { idbP = null; throw e; }));
+async function idbSet(k, v) { try { const d = await idbOpen(); return await new Promise(res => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(true); t.onerror = t.onabort = () => res(false); }); } catch { return false; } }
 async function idbGet(k) { try { const d = await idbOpen(); return await new Promise(res => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(undefined); }); } catch { return undefined; } }
 function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
+/* Ist localStorage voll, bleibt die zweite Kopie (IndexedDB) maßgeblich: Merker "<Schlüssel>.vorn" */
 function store(k, v) {
-  idbSet(k, v);
-  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-  catch { toast('Speicher voll – bitte Fotos entfernen oder Backup anlegen'); return false; }
+  let ok = true;
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch { ok = false; }
+  const kopie = idbSet(k, v); idbSet(k + '.vorn', !ok);
+  if (!ok) kopie.then(g => { log('speicher', 'localStorage voll, zweite Kopie ' + (g ? 'geschrieben' : 'FEHLGESCHLAGEN')); toast(g ? 'Speicher fast voll – gesichert. Bitte Backup anlegen und Fotos sparen' : 'Speichern fehlgeschlagen – bitte sofort Backup anlegen'); });
+  return ok;
 }
 const LBKEY = 'kuechenfee.lastbackup';
 const lastBackup = () => +(load(LBKEY, 0) || 0);
-function toast(t) {
+function toast(t, knopf, fn) {
   document.querySelectorAll('.toast').forEach(e => e.remove());
-  const e = document.createElement('div'); e.className = 'toast'; e.textContent = t;
-  document.body.appendChild(e); setTimeout(() => e.remove(), 2600);
+  const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t;
+  if (knopf) { const b = document.createElement('button'); b.textContent = knopf; b.onclick = () => { e.remove(); fn(); }; e.appendChild(b); }
+  document.body.appendChild(e); setTimeout(() => e.remove(), knopf ? 6000 : 2600);
 }
 
 /* Logbuch (V1.7): letzte 150 Ereignisse, nur auf diesem Gerät */
@@ -210,11 +255,12 @@ log('start', 'App gestartet ' + (navigator.onLine ? 'online' : 'offline'));
 
 /* ================= Zutaten ================= */
 const UNITS = 'kg|g|mg|ml|l|cl|dl|EL|TL|Stk\\.?|Stück|Prise|Prisen|Bund|Pck\\.?|Päckchen|Dose|Dosen|Zehe|Zehen|Scheibe|Scheiben|Tasse|Tassen|Becher|Glas';
-const ING_RE = new RegExp('^\\s*(\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?\\s?[½¼¾]?|[½¼¾⅓⅔])?\\s*(?:(' + UNITS + ')(?=\\s|$))?\\s*(.*)$', 'i');
+const ING_RE = new RegExp('^\\s*(\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|[1-9]\\d{0,2}(?:\\.\\d{3})+|\\d+(?:[.,]\\d+)?\\s?[½¼¾]?|[½¼¾⅓⅔])?\\s*(?:(' + UNITS + ')(?=\\s|$))?\\s*(.*)$', 'i');
 const FR = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
 function numOf(s) {
   if (!s) return null; s = s.trim();
   if (FR[s]) return FR[s];
+  if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) return parseFloat(s.replace(/\./g, '').replace(',', '.')); // 1.000 = tausend
   let m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3];
   m = s.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2];
   m = s.match(/^(\d+(?:[.,]\d+)?)\s?([½¼¾])?$/); if (m) return parseFloat(m[1].replace(',', '.')) + (FR[m[2]] || 0);
@@ -222,6 +268,8 @@ function numOf(s) {
 }
 function parseIng(line) {
   line = String(line).trim();
+  // Spannen wie "2-3 Eier" unverändert lassen statt falsch umzurechnen
+  if (/^\d+(?:[.,]\d+)?\s*(?:[-–]|bis\s)\s*\d/.test(line)) return { a: null, u: '', n: line };
   const m = line.match(ING_RE);
   const a = numOf(m[1]);
   let u = m[2] || '', n = (m[3] || '').trim();
@@ -234,7 +282,7 @@ function fmtNum(x) {
   const r = Math.round(x * 100) / 100, i = Math.floor(r + 1e-9), f = r - i;
   const fr = [[.25,'¼'],[.33,'⅓'],[.5,'½'],[.67,'⅔'],[.75,'¾']].find(([v]) => Math.abs(f - v) < .02);
   if (fr) return (i ? i + ' ' : '') + fr[1];
-  return String(r).replace('.', ',');
+  return String(r || +x.toPrecision(1)).replace('.', ',');
 }
 function scaleAmt(a, u, f) {
   if (a === null) return { a, u };
@@ -272,12 +320,20 @@ let recipes = load(RKEY, null) || [], shop = load(SKEY, []);
 const saveR = () => store(RKEY, recipes), saveS = () => store(SKEY, shop);
 const byId = id => recipes.find(r => r.id === id);
 
-function addToShop(ing) {
-  const key = ing.n.trim().toLowerCase();
-  const ex = shop.find(s => s.n.trim().toLowerCase() === key && s.u === ing.u && !s.done);
-  if (ex && ex.a !== null && ing.a !== null) ex.a += ing.a;
-  else if (!ex) shop.push({ id: uid(), a: ing.a, u: ing.u, n: ing.n, done: false });
+/* Gleiche Zutaten zusammenrechnen, auch über g/kg und ml/l hinweg */
+function toBase(i) {
+  const u = String(i.u || '').toLowerCase();
+  if (i.a !== null && u === 'kg') return { a: i.a * 1000, u: 'g' };
+  if (i.a !== null && u === 'l') return { a: i.a * 1000, u: 'ml' };
+  return { a: i.a, u: i.u };
 }
+function mergeIng(list, ing) {
+  const b = toBase(ing), key = ing.n.trim().toLowerCase();
+  const ex = list.find(s => !s.done && s.n.trim().toLowerCase() === key && toBase(s).u === b.u && (s.a === null) === (b.a === null));
+  if (!ex) { list.push({ id: uid(), a: ing.a, u: ing.u, n: ing.n, done: false }); return; }
+  if (b.a !== null) { const s = scaleAmt(toBase(ex).a + b.a, b.u, 1); ex.a = s.a; ex.u = s.u; }
+}
+const addToShop = ing => mergeIng(shop, ing);
 
 /* ================= Import: Webseite ================= */
 const withTimeout = (ms, fn) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return fn(c.signal).finally(() => clearTimeout(t)); };
@@ -304,10 +360,10 @@ function isoMin(s) {
 }
 function guessCat(...parts) {
   const s = parts.flat().join(' ').toLowerCase();
-  if (/back|kuchen|torte|gebäck|plätzchen|kekse|brot|brötchen|muffin|waffel/.test(s)) return 'Backen';
+  if (/back(?!ofen)|kuchen|torte|gebäck|plätzchen|kekse|brot|brötchen|muffin|waffel/.test(s)) return 'Backen';
   if (/suppe|eintopf/.test(s)) return 'Suppe';
   if (/salat/.test(s)) return 'Salat';
-  if (/dessert|nachtisch|nachspeise|pudding|eis\b|süßspeise/.test(s)) return 'Dessert';
+  if (/dessert|nachtisch|nachspeise|pudding|\beis\b|süßspeise/.test(s)) return 'Dessert';
   if (/frühstück|müsli|porridge|pfannkuchen/.test(s)) return 'Frühstück';
   if (/getränk|cocktail|smoothie|limonade|punsch/.test(s)) return 'Getränk';
   if (/beilage|dip|soße|sauce/.test(s)) return 'Beilage';
@@ -323,6 +379,8 @@ function collectInstr(x, out = []) {
   else if (x.name) collectInstr(x.name, out);
   return out;
 }
+/* Nur Chefkoch hängt den Autor an den Titel; sonst bliebe von "Pesto von Basilikum" nur "Pesto" */
+const ohneAutor = (t, url) => /chefkoch\./.test(host(url)) ? t.replace(/\s+von\s+\S+$/i, '') : t;
 function recipeFromHtml(html, url) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const nodes = [];
@@ -345,7 +403,7 @@ function recipeFromHtml(html, url) {
   if (Array.isArray(img)) img = img[0];
   const yieldN = (() => { const y = [].concat(rec.recipeYield || []).map(String).join(' '); const m = y.match(/\d+/); return m ? +m[0] : 4; })();
   const cats = [].concat(rec.recipeCategory || [], rec.keywords || []);
-  const title = decode(String(rec.name || doc.title || 'Rezept')).replace(/\s+von\s+\S+$/i, '').trim();
+  const title = ohneAutor(decode(String(rec.name || doc.title || 'Rezept')), url).trim();
   return {
     title, cat: (() => { let c = guessCat(title, rec.recipeCategory); if (c === 'Kochen') { const k = guessCat(cats); if (!['Beilage', 'Snack'].includes(k)) c = k; } return c; })(), portions: yieldN || 4, time: isoMin(rec.totalTime) || isoMin(rec.cookTime) + isoMin(rec.prepTime) || 0,
     ingredients: [].concat(rec.recipeIngredient || []).map(i => parseIng(decode(i).replace(/\s+/g, ' '))).filter(i => i.n),
@@ -364,7 +422,7 @@ async function importFromUrl(url, say) {
   say('Rezept wird gelesen …');
   let d = recipeFromHtml(html, url);
   if (!d || (!d.ingredients.length && !d.steps.length)) {
-    d = parseRecipeText(textFromHtml(html)); d.src = url;
+    d = parseRecipeText(textFromHtml(html)); d.src = url; d.title = ohneAutor(d.title, url);
     if (!d.ingredients.length && !d.steps.length) throw new Error('Auf der Seite wurde kein Rezept gefunden');
   }
   if (d.imgUrl) {
@@ -395,7 +453,8 @@ function parseRecipeText(raw) {
   let zi = lines.findIndex(isZut), bi = lines.findIndex((l, i) => i > zi && isZub(l));
   if (zi < 0) bi = lines.findIndex(isZub);
   const nonEmpty = lines.filter(Boolean);
-  const title = (nonEmpty.find(l => l.length > 2 && !isZut(l) && !isZub(l)) || 'Neues Rezept').replace(/\s+von\s+\S+$/, '').slice(0, 90);
+  const kopf = nonEmpty.find(l => l.length > 2 && !isZut(l) && !isZub(l) && !/^(\d|[½¼¾])/.test(l));
+  const title = (kopf && !(zi >= 0 && lines.indexOf(kopf) > zi) ? kopf : 'Neues Rezept').slice(0, 90);
   let ingL = [], stepL = [];
   const endAt = (from) => { const e = lines.findIndex((l, i) => i > from && isEnd(l)); return e < 0 ? lines.length : e; };
   if (zi >= 0 && bi > zi) { ingL = lines.slice(zi + 1, bi); stepL = lines.slice(bi + 1, endAt(bi)); }
@@ -557,7 +616,8 @@ async function geminiRecipe(files, say) {
 /* ----- Typische Texterkennungsfehler (gedruckter Text) korrigieren ----- */
 function cleanOcr(t) {
   return t.replace(/-\n(?=[a-zäöüß])/g, '').replace(/\r/g, '').split('\n').map(l => l
-    .replace(/^\s*[lI|!]\s+(?=[A-ZÄÖÜa-zäöü])/, '1 ')
+    .replace(/^\s*[lIı|!]\s+(?=[A-ZÄÖÜa-zäöü])/, '1 ')
+    .replace(/^\s*1[1lI|]\s+(?=[A-ZÄÖÜa-zäöüß-]*(?:brühe|milch|wasser|saft|wein|fond)\b)/i, '1 l ') // "11 Brühe" = 1 l Brühe
     .replace(/\b[Ee](?:ß|ss)l\.?(?=\s)|\bEsslöffel\b|\bEL\./g, 'EL')
     .replace(/\bTeel\.?(?=\s)|\bTeelöffel\b|\bTL\./g, 'TL')
     .replace(/\b(\d+)\s*[Gg]r\.?\s/g, '$1 g ').replace(/\bmI\b/g, 'ml')
@@ -587,24 +647,45 @@ function resizeImg(file) {
 let q = '', catF = 'Alle', scale = {}, draft = null;
 const app = $('#app');
 const go = h => { location.hash = h; };
+/* Verlauf: jede Seite bekommt eine Nummer, damit "Zurück" nie aus der App führt */
+let seq = history.state?.n >= 0 ? history.state.n + 1 : 0, curHash = null, listY = 0, neuT = 0;
+history.scrollRestoration = 'manual';
+const ersetze = h => { history.replaceState(history.state, '', h); render(); };
+const zurueck = h => history.state?.n > 0 ? history.back() : ersetze(h);
 window.addEventListener('hashchange', render);
 
-function nav(active) {
-  const open = shop.filter(s => !s.done).length;
-  $('#nav').innerHTML = `
-    <a href="#/" class="${active === 'list' ? 'on' : ''}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z"/></svg></span>Rezepte</a>
-    <a href="#/import" class="${active === 'add' ? 'on' : ''}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span>Neu</a>
-    <a href="#/calc" class="${active === 'calc' ? 'on' : ''}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg></span>Rechner</a>
-    <a href="#/shop" class="${active === 'shop' ? 'on' : ''}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></span>Einkauf${open ? `<i class="badge">${open}</i>` : ''}</a>
-    <a href="#/more" class="${active === 'more' ? 'on' : ''}"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>Mehr</a>`;
+const ico = d => `<span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
+const TABS = [
+  ['list', '#/', 'Rezepte', '<path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z"/>'],
+  ['add', '#/import', 'Neu', '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'],
+  ['calc', '#/calc', 'Rechner', '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>'],
+  ['shop', '#/shop', 'Einkauf', '<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'],
+  ['more', '#/more', 'Mehr', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>']
+];
+let openShown = null, aktiv = 'list';
+function nav(active = aktiv) {
+  aktiv = active;
+  const box = $('#nav');
+  if (!box.firstElementChild) box.innerHTML = '<i class="zeiger"></i>' + TABS.map(([k, h, t, d]) => `<a href="${h}" data-k="${k}">${ico(d)}${t}</a>`).join('');
+  box.querySelectorAll('a').forEach(a => { const on = a.dataset.k === active; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  $('.zeiger', box).style.transform = `translateX(${TABS.findIndex(t => t[0] === active) * 100}%)`;
+  const open = shop.filter(s => !s.done).length, a = box.querySelector('[data-k=shop]');
+  if (open === openShown) return;
+  $('.badge', a)?.remove();
+  if (open) a.insertAdjacentHTML('beforeend', `<i class="badge${openShown === null ? '' : ' neu'}">${open}</i>`);
+  openShown = open;
 }
 function render() {
+  if (curHash === '/') listY = scrollY;
+  if (history.state === null) history.replaceState({ n: seq++ }, '');
   stopCook();
   document.querySelector('.fab')?.remove(); document.querySelector('.sheet-bg')?.remove();
   const h = location.hash.replace(/^#/, '') || '/';
   const [, p, id] = h.split('/');
+  curHash = h;
   if (p !== 'new') draft = null;
   window.scrollTo(0, 0);
+  app.classList.add('neu'); clearTimeout(neuT); neuT = setTimeout(() => app.classList.remove('neu'), 800);
   if (p === 'r' && byId(id)) return viewRecipe(id);
   if (p === 'edit') return viewEdit(id);
   if (p === 'new') return viewEdit();
@@ -615,12 +696,16 @@ function render() {
   if (p === 'shop') return viewShop();
   if (p === 'help') return viewHelp();
   if (p === 'more') return viewMore();
-  return viewList();
+  curHash = '/';
+  viewList(); scrollTo(0, listY);
 }
 
 /* ================= Liste ================= */
 function viewList() {
   nav('list');
+  if (catF !== 'Alle' && catF !== 'Favoriten' && !recipes.some(r => r.cat === catF)) catF = 'Alle';
+  const tileX = $('.tiles')?.scrollLeft || 0;
+  document.querySelector('.fab')?.remove();
   const tiles = [['Alle', '✨'], ['Favoriten', '❤️'], ...CATS.filter(c => recipes.some(r => r.cat === c)).map(c => [c, EMOJI[c]])];
   const cnt = c => c === 'Alle' ? recipes.length : c === 'Favoriten' ? recipes.filter(r => r.fav).length : recipes.filter(r => r.cat === c).length;
   app.innerHTML = `
@@ -630,9 +715,13 @@ function viewList() {
     ${how('So benutzt du die Rezeptliste', ['<b>+ Rezept</b> (unten rechts) legt ein neues Rezept an: per Link, Foto, Text oder von Hand.', 'Die Kacheln filtern nach Kategorie, ❤ zeigt deine Favoriten.', 'Im Suchfeld findest du Rezepte nach Name oder Zutat.', 'Ein Rezept antippen öffnet es; das ♡ auf dem Bild markiert Favoriten.'])}
     <div class="tiles">${tiles.map(([c, e]) => `<button class="tile ${c === catF ? 'on' : ''}" data-c="${esc(c)}"><div class="e">${e}</div>${esc(c)} <i>${cnt(c)}</i></button>`).join('')}</div>
     <div id="grid"></div>`;
-  $('#q').oninput = e => { q = e.target.value; drawGrid(); };
+  $('.tiles').scrollLeft = tileX;
+  $('#q').oninput = e => { q = e.target.value; app.classList.remove('neu'); drawGrid(); };
   $('#bkn')?.addEventListener('click', async () => { if (await doBackup()) viewList(); });
-  app.querySelectorAll('.tile').forEach(b => b.onclick = () => { catF = b.dataset.c; viewList(); });
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    catF = b.dataset.c; app.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', t === b));
+    app.classList.add('neu'); clearTimeout(neuT); neuT = setTimeout(() => app.classList.remove('neu'), 800); drawGrid();
+  });
   drawGrid();
   const fab = document.createElement('button');
   fab.className = 'fab'; fab.innerHTML = '<b>+</b> Rezept'; fab.onclick = () => go('#/import'); document.body.appendChild(fab);
@@ -643,17 +732,24 @@ function drawGrid() {
     (catF === 'Alle' || (catF === 'Favoriten' ? r.fav : r.cat === catF)) &&
     (!t || r.title.toLowerCase().includes(t) || r.ingredients.some(i => i.n.toLowerCase().includes(t)))
   ).sort((a, b) => b.created - a.created);
-  $('#grid').innerHTML = list.length ? `<div class="grid">${list.map(r => `
-    <div class="card" data-id="${r.id}">
-      <div class="ph"><img src="${picOf(r)}" alt="" loading="lazy"></div>
-      <button class="heart ${r.fav ? 'on' : ''}" data-f="${r.id}" aria-label="Favorit">${r.fav ? '♥' : '♡'}</button>
+  $('#grid').innerHTML = list.length ? `<div class="grid">${list.map((r, n) => `
+    <div class="card" data-id="${esc(r.id)}" style="--i:${n}" tabindex="0" role="link">
+      <div class="ph"><img src="${esc(picOf(r))}" alt="" loading="lazy" decoding="async"></div>
+      <button class="heart ${r.fav ? 'on' : ''}" data-f="${esc(r.id)}" aria-label="Favorit">${r.fav ? '♥' : '♡'}</button>
       <div class="bd"><div class="t">${esc(r.title)}</div><div class="m">${r.time ? '⏱ ' + r.time + ' Min · ' : ''}${esc(r.cat)}</div></div>
     </div>`).join('')}</div>`
     : `<div class="empty"><span class="big">🧚</span>${recipes.length ? 'Nichts gefunden.' : 'Noch keine Rezepte.<br>Tippe auf „Rezept“ um das erste hinzuzufügen.'}</div>`;
-  $('#grid').querySelectorAll('.card').forEach(c => c.onclick = e => {
-    const f = e.target.closest('[data-f]');
-    if (f) { const r = byId(f.dataset.f); r.fav = !r.fav; saveR(); viewList(); return; }
-    go('#/r/' + c.dataset.id);
+  $('#grid').querySelectorAll('.card').forEach(c => {
+    c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) go('#/r/' + c.dataset.id); };
+    c.onclick = e => {
+      const f = e.target.closest('[data-f]');
+      if (!f) return go('#/r/' + c.dataset.id);
+      const r = byId(f.dataset.f); r.fav = !r.fav; saveR();
+      f.classList.toggle('on', r.fav); f.textContent = r.fav ? '♥' : '♡';
+      f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
+      const n = app.querySelector('.tile[data-c="Favoriten"] i'); if (n) n.textContent = recipes.filter(x => x.fav).length;
+      if (catF === 'Favoriten') { app.classList.remove('neu'); drawGrid(); }
+    };
   });
 }
 
@@ -663,7 +759,7 @@ function viewRecipe(id) {
   const r = byId(id), P = scale[id] || r.portions, f = P / (r.portions || 1);
   const su = safeUrl(r.src);
   app.innerHTML = `
-    <div class="hero"><img src="${picOf(r)}" alt="">
+    <div class="hero"><img src="${esc(picOf(r))}" alt="">
       <button class="circ fl noprint" style="left:12px" id="bk" aria-label="Zurück">‹</button>
       <button class="circ fl noprint ${r.fav ? 'on' : ''}" style="right:12px" id="fav" aria-label="Favorit">${r.fav ? '♥' : '♡'}</button></div>
     <h1>${esc(r.title)}</h1>
@@ -693,26 +789,44 @@ function viewRecipe(id) {
       <button class="btn ghost sm" id="print">🖨 Drucken</button>
       <button class="btn danger sm" id="del">🗑 Löschen</button>
     </div>`;
-  const re = () => viewRecipe(id), keep = fn => { const y = scrollY; fn(); scrollTo(0, y); };
-  $('#bk').onclick = () => go('#/');
+  const re = () => viewRecipe(id), keep = fn => { const y = scrollY; app.classList.remove('neu'); fn(); scrollTo(0, y); };
+  $('#bk').onclick = () => zurueck('#/');
   $('#pm').onclick = () => { scale[id] = Math.max(1, Math.round(P) - 1); keep(re); };
   $('#pp').onclick = () => { scale[id] = Math.min(99, Math.round(P) + 1); keep(re); };
   app.querySelectorAll('[data-k]').forEach(el => el.onclick = () => {
     const i = r.ingredients[+el.dataset.k], cur = scaleAmt(i.a, i.u, f);
-    const v = prompt(`Wie viel „${i.n}“ hast du?\n(Menge in ${i.u || 'Stück'}; das Rezept wird passend umgerechnet)`, fmtNum(i.a * f));
-    const n = numOf(v ? v.replace(/^\s*([\d.,/]+).*$/, '$1') : '');
-    if (n && n > 0) { scale[id] = Math.min(999, i.a ? (n / i.a) * r.portions : P); keep(re); }
+    amountSheet(i, fmtNum(i.a * f), n => { scale[id] = Math.min(999, i.a ? (n / i.a) * r.portions : P); keep(re); });
   });
-  $('#fav').onclick = () => { r.fav = !r.fav; saveR(); keep(re); };
+  $('#fav').onclick = () => { r.fav = !r.fav; saveR(); keep(re); $('#fav').classList.add('pop'); };
   $('#cook').onclick = () => go('#/cook/' + id);
   $('#edit').onclick = () => go('#/edit/' + id);
   $('#print').onclick = () => print();
   $('#toShop').onclick = () => { r.ingredients.forEach(i => { const s = scaleAmt(i.a, i.u, f); addToShop({ a: s.a, u: s.u, n: i.n }); }); saveS(); nav('list'); toast('Zur Einkaufsliste hinzugefügt'); };
   $('#share').onclick = () => shareSheet(r, P);
-  $('#del').onclick = () => { if (confirm(`„${r.title}“ wirklich löschen?`)) { recipes = recipes.filter(x => x.id !== id); saveR(); go('#/'); } };
+  $('#del').onclick = () => { if (confirm(`„${r.title}“ wirklich löschen?`)) { recipes = recipes.filter(x => x.id !== id); delete calcSel[id]; saveR(); ersetze('#/'); } };
   bindTimerBtns(app, r.title);
 }
 const fmtP = p => String(Math.round(p * 10) / 10).replace('.', ',');
+function sheet(html) {
+  document.querySelector('.sheet-bg')?.remove();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(bg); return bg;
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.sheet-bg')?.remove(); });
+function amountSheet(i, wert, fertig) {
+  const bg = sheet(`<h3>Wie viel hast du?</h3><form><div class="hint" style="margin:-6px 0 10px">${esc(i.n)} – das ganze Rezept wird passend umgerechnet.</div>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="mv" inputmode="decimal" value="${esc(wert)}" autocomplete="off" aria-label="Menge"><b>${esc(i.u || 'Stück')}</b></div>
+    <div class="row" style="margin-top:14px"><button class="btn grow">Umrechnen</button><button type="button" class="btn ghost" data-x>Abbrechen</button></div></form>`);
+  const inp = $('#mv', bg); inp.focus(); inp.select();
+  bg.onclick = e => { if (e.target === bg || e.target.closest('[data-x]')) bg.remove(); };
+  $('form', bg).onsubmit = e => {
+    e.preventDefault();
+    const n = numOf(inp.value.trim().replace(/\s*[a-zäöü.]+$/i, ''));
+    if (!n || n <= 0) { toast('Bitte eine Zahl eingeben'); return; }
+    bg.remove(); fertig(n);
+  };
+}
 /* ----- Rezepte teilen: Link mit eingebettetem Rezept ----- */
 const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -730,18 +844,16 @@ async function decodeRecipe(code) {
   return { title: String(o.t || 'Rezept'), cat: CATS.includes(o.c) ? o.c : 'Kochen', portions: +o.p || 4, time: +o.m || 0, ingredients: (o.i || []).map(parseIng), steps: (o.s || []).map(String), notes: o.n || '', src: o.u || '', img: '' };
 }
 async function openShared(code) {
-  try { draft = await decodeRecipe(decodeURIComponent(code)); draft.shared = true; history.replaceState(null, '', '#/new'); render(); }
-  catch { toast('Der geteilte Link ist ungültig'); go('#/'); }
+  try { draft = await decodeRecipe(decodeURIComponent(code)); draft.shared = true; ersetze('#/new'); }
+  catch { log('import', 'Geteilter Link ungültig'); toast('Der geteilte Link ist ungültig'); ersetze('#/'); }
 }
 const appUrl = () => location.origin + location.pathname;
 function shareSheet(r, P) {
-  const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><h3>Rezept teilen</h3>
+  const bg = sheet(`<h3>Rezept teilen</h3>
     <button class="act" data-a="link"><span class="e">🔗</span><span><b>Küchenfee-Link</b><small>Empfänger tippt drauf und kann es direkt in seiner Küchenfee speichern</small></span></button>
     <button class="act" data-a="text"><span class="e">📝</span><span><b>Als Text</b><small>Zutaten und Zubereitung, lesbar in jeder Nachricht</small></span></button>
     <button class="act" data-a="file"><span class="e">📄</span><span><b>Als Datei</b><small>Rezeptdatei zum Aufbewahren oder Weiterleiten</small></span></button>
-    <button class="btn ghost" style="width:100%" data-a="x">Abbrechen</button></div>`;
-  document.body.appendChild(bg);
+    <button class="btn ghost" style="width:100%" data-a="x">Abbrechen</button>`);
   bg.onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (e.target === bg || a === 'x') return bg.remove();
@@ -783,62 +895,94 @@ async function shareText(title, text) {
 
 /* ================= Timer ================= */
 function timerBtns(s) {
-  const out = []; const re = /(\d+)(?:\s*[–-]\s*(\d+))?\s*(Min(?:uten|\.)?|Std\.?|Stunden?)(?![a-zäöü])/gi; let m;
+  const out = []; const re = /(\d+(?:[.,]\d+)?\s?½?|½)(?:\s*(?:[–-]|bis)\s*(\d+(?:[.,]\d+)?))?\s*(Min(?:uten?|\.)?|Std\.?|Stunden?)(?![a-zäöü])/gi; let m;
   while ((m = re.exec(s))) {
-    const n = +(m[2] || m[1]), mins = /^s/i.test(m[3]) ? n * 60 : n;
-    out.push(`<button class="btn sec sm tbtn" data-t="${mins}">⏱ ${esc(m[0])}</button>`);
+    const n = numOf(m[2] || m[1]), mins = Math.round(/^s/i.test(m[3]) ? n * 60 : n);
+    if (mins > 0) out.push(`<button class="btn sec sm tbtn" data-t="${mins}">⏱ ${esc(m[0])}</button>`);
   }
   return out.length ? `<div>${out.join('')}</div>` : '';
 }
 function bindTimerBtns(root, title) { root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => startTimer(+b.dataset.t, title)); }
-let timers = [];
+/* Timer überstehen ein Neuladen bzw. das Schließen der App */
+const TKEY = 'kuechenfee.timer';
+let timers = (load(TKEY, []) || []).filter(t => t && t.end > Date.now() - 36e5), audio = null;
+const saveT = () => { try { localStorage.setItem(TKEY, JSON.stringify(timers)); } catch {} };
+/* iPhone erlaubt Ton nur, wenn er einmal durch Antippen freigeschaltet wurde */
+function audioOn() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch {} }
 function startTimer(mins, label) {
+  audioOn();
   timers.push({ id: uid(), end: Date.now() + mins * 60000, label: label + ' · ' + mins + ' Min', fin: false });
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-  toast('Timer gestartet: ' + mins + ' Min'); drawTimers();
+  saveT(); log('timer', 'gestartet: ' + mins + ' Min'); toast('Timer gestartet: ' + mins + ' Min'); drawTimers();
 }
 function beep() {
   try {
-    const c = new (window.AudioContext || window.webkitAudioContext)();
+    audioOn(); const c = audio;
     [0, .35, .7].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .25; o.connect(g); g.connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + .2); });
   } catch {}
-  navigator.vibrate?.([300, 150, 300, 150, 300]);
+  try { navigator.vibrate?.([300, 150, 300, 150, 300]); } catch {}
 }
+/* Nur Zahlen aktualisieren, nicht neu aufbauen – sonst geht der Tipp auf ✕ verloren */
 function drawTimers() {
   const box = $('#timers'), now = Date.now();
-  timers.forEach(t => { if (!t.fin && t.end <= now) { t.fin = true; beep(); try { if (Notification.permission === 'granted') new Notification('Timer abgelaufen', { body: t.label }); } catch {} } });
-  box.innerHTML = timers.map(t => {
-    const left = Math.max(0, Math.round((t.end - now) / 1000)), mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
-    return `<div class="timer ${t.fin ? 'fin' : ''}"><span>${t.fin ? '⏰ Fertig!' : mm + ':' + ss}</span><small>${esc(t.label)}</small><button data-x="${t.id}">✕</button></div>`;
-  }).join('');
-  box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { timers = timers.filter(t => t.id !== b.dataset.x); drawTimers(); });
+  timers.forEach(t => { if (!t.fin && t.end <= now) { t.fin = true; saveT(); beep(); try { if (Notification.permission === 'granted') new Notification('Timer abgelaufen', { body: t.label }); } catch {} } });
+  [...box.children].forEach(el => { if (!timers.some(t => t.id === el.dataset.id)) el.remove(); });
+  timers.forEach(t => {
+    let el = box.querySelector(`[data-id="${CSS.escape(t.id)}"]`);
+    if (!el) {
+      el = document.createElement('div'); el.className = 'timer'; el.dataset.id = t.id;
+      el.innerHTML = `<span></span><small>${esc(t.label)}</small><button aria-label="Timer entfernen">✕</button>`;
+      el.querySelector('button').onclick = () => { timers = timers.filter(x => x.id !== t.id); saveT(); drawTimers(); };
+      box.appendChild(el);
+    }
+    const left = Math.max(0, Math.round((t.end - now) / 1000)), txt = t.fin ? '⏰ Fertig!' : Math.floor(left / 60).toString().padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    el.classList.toggle('fin', t.fin);
+    if (el.firstChild.textContent !== txt) el.firstChild.textContent = txt;
+  });
+  document.documentElement.style.setProperty('--th', timers.length ? box.offsetHeight + 4 + 'px' : '0px');
 }
 setInterval(() => { if (timers.length) drawTimers(); }, 1000);
 
 /* ================= Kochmodus ================= */
 let cookEl = null, wake = null;
-async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
+async function keepAwake() {
+  try { const w = await navigator.wakeLock?.request('screen'); if (cookEl) wake = w; else w?.release(); } catch {}
+}
 function stopCook() { cookEl?.remove(); cookEl = null; try { wake?.release(); } catch {} wake = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (cookEl) keepAwake(); if (timers.length) drawTimers(); } });
+window.addEventListener('keydown', e => { if (!cookEl) return; if (e.key === 'ArrowRight') $('#nx', cookEl).click(); if (e.key === 'ArrowLeft') $('#pv', cookEl).click(); if (e.key === 'Escape') $('#cx', cookEl).click(); });
 function viewCook(id) {
   nav('list');
   const r = byId(id), P = scale[id] || r.portions, f = P / (r.portions || 1);
   const pages = [{ t: 'ing' }, ...r.steps.map((s, i) => ({ t: 'step', s, i }))];
-  let k = 0; keepAwake();
+  let k = 0;
   app.innerHTML = '';
   cookEl = document.createElement('div'); cookEl.className = 'cook'; document.body.appendChild(cookEl);
-  const draw = () => {
+  keepAwake();
+  let x0 = null, y0 = 0;
+  cookEl.ontouchstart = e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
+  cookEl.ontouchend = e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && k < pages.length - 1) { k++; draw('vor'); } else if (dx > 0 && k > 0) { k--; draw('zurueck'); }
+  };
+  const draw = (dir = '') => {
     const p = pages[k], last = k === pages.length - 1;
     cookEl.innerHTML = `
       <div class="hd"><button class="back" id="cx" aria-label="Beenden">✕</button><b class="grow serif">${esc(r.title)}</b><span class="hint">${k + 1}/${pages.length}</span></div>
-      <div class="bar"><i style="width:${(k + 1) / pages.length * 100}%"></i></div>
-      <div class="body">${p.t === 'ing'
-        ? `<div class="hint" style="margin-bottom:8px">Alles bereitlegen, dann unten <b>Weiter</b> tippen. Mit <b>‹ Zurück</b> gehst du einen Schritt zurück, mit ✕ beendest du.</div><div class="cnt">Zutaten für ${P} ${P === 1 ? 'Portion' : 'Portionen'}</div>` + r.ingredients.map(i => { const s = scaleAmt(i.a, i.u, f); return `<div class="ing big"><b>${esc([fmtNum(s.a), s.u].filter(Boolean).join(' '))}</b><span>${esc(i.n)}</span></div>`; }).join('')
+      <div class="bar"><i></i></div>
+      <div class="body ${dir}">${p.t === 'ing'
+        ? `<div class="hint" style="margin-bottom:8px">Alles bereitlegen, dann unten <b>Weiter</b> tippen. Mit <b>‹ Zurück</b> gehst du einen Schritt zurück, Wischen geht auch. Mit ✕ beendest du.</div><div class="cnt">Zutaten für ${P} ${P === 1 ? 'Portion' : 'Portionen'}</div>` + r.ingredients.map(i => { const s = scaleAmt(i.a, i.u, f); return `<div class="ing big"><b>${esc([fmtNum(s.a), s.u].filter(Boolean).join(' '))}</b><span>${esc(i.n)}</span></div>`; }).join('')
         : `<div class="cnt">Schritt ${p.i + 1}</div><div class="big">${esc(p.s)}</div>${timerBtns(p.s)}`}</div>
       <div class="ft"><button class="btn ghost" id="pv" ${k === 0 ? 'disabled' : ''}>‹ Zurück</button>
         <button class="btn" id="nx">${last ? '✓ Fertig' : 'Weiter ›'}</button></div>`;
-    $('#cx', cookEl).onclick = () => go('#/r/' + id);
-    $('#pv', cookEl).onclick = () => { if (k > 0) { k--; draw(); } };
-    $('#nx', cookEl).onclick = () => { if (last) go('#/r/' + id); else { k++; draw(); } };
+    // Balken weich weiterlaufen lassen
+    const bar = $('.bar i', cookEl); bar.style.width = (dir === 'vor' ? k : dir ? k + 2 : k + 1) / pages.length * 100 + '%';
+    void bar.offsetWidth; bar.style.width = (k + 1) / pages.length * 100 + '%';
+    $('#cx', cookEl).onclick = () => zurueck('#/r/' + id);
+    $('#pv', cookEl).onclick = () => { if (k > 0) { k--; draw('zurueck'); } };
+    $('#nx', cookEl).onclick = () => { if (last) zurueck('#/r/' + id); else { k++; draw('vor'); } };
     bindTimerBtns(cookEl, r.title);
   };
   draw();
@@ -883,7 +1027,7 @@ function viewImport() {
     if (!/^https?:\/\//i.test(u)) { say1('Bitte einen vollständigen Link mit https:// eingeben', true); return; }
     $('#go').disabled = true;
     try { open(await importFromUrl(u, say1)); }
-    catch (e) { say1(e.message + ' – versuche „Text einfügen“ (Seitentext kopieren).', true); }
+    catch (e) { log('import', 'Link fehlgeschlagen: ' + e.message); say1(e.message + ' – versuche „Text einfügen“ (Seitentext kopieren).', true); }
     $('#go').disabled = false;
   };
   const drawKey = () => {
@@ -912,7 +1056,7 @@ function viewImport() {
       }
       d.img = $('#keep').checked ? await resizeImg(files[0]) : '';
       open(d);
-    } catch (err) { say2(err.message, true); }
+    } catch (err) { log('import', 'Foto fehlgeschlagen: ' + err.message); say2(err.message, true); }
     $('#phb').disabled = $('#phb2').disabled = false; e.target.value = '';
   };
   $('#phb').onclick = () => $('#ph').click();
@@ -936,7 +1080,7 @@ function viewEdit(id) {
   const isDraft = !r && !!draft;
   let img = base?.img || '';
   app.innerHTML = `
-    <div class="top"><button class="back" onclick="history.back()" aria-label="Zurück">‹</button><h1 style="margin:0">${r ? 'Rezept bearbeiten' : isDraft ? 'Rezept prüfen' : 'Neues Rezept'}</h1></div>
+    <div class="top"><button class="back" id="eb" aria-label="Zurück">‹</button><h1 style="margin:0">${r ? 'Rezept bearbeiten' : isDraft ? 'Rezept prüfen' : 'Neues Rezept'}</h1></div>
     ${isDraft ? '<div class="hint" style="margin:0 0 6px">Bitte kurz prüfen und korrigieren, dann speichern. Zutaten: Menge und Einheit vorne (z. B. „250 g Zucker“).</div>' : ''}
     <label>Name</label><div class="hint" style="margin:2px 0 4px">So heißt das Rezept in der Liste.</div><input type="text" id="t" value="${esc(base?.title)}" placeholder="z. B. Omas Gulasch" autocomplete="off">
     <div class="row" style="align-items:flex-start">
@@ -955,7 +1099,8 @@ function viewEdit(id) {
     <label>Notizen</label><div class="hint" style="margin:2px 0 4px">Z. B. Tipps, Abwandlungen, von wem das Rezept ist.</div><textarea id="n" style="min-height:80px">${esc(base?.notes)}</textarea>
     <label>Quelle (Link)</label><div class="hint" style="margin:2px 0 4px">Bei Webseiten-Rezepten erscheint dadurch „In Bring! öffnen“ und die Quellenangabe.</div><input type="url" id="src" value="${esc(base?.src)}" placeholder="optional" autocapitalize="off">
     ${isDraft && base.rawText ? `<details style="margin-top:14px"><summary class="hint">Erkannten Rohtext anzeigen</summary><pre class="notes" style="font:13px/1.4 ui-monospace,monospace">${esc(base.rawText)}</pre></details>` : ''}
-    <div class="row" style="margin:22px 0"><button class="btn grow" id="save">Speichern</button><button class="btn ghost" onclick="history.back()">Abbrechen</button></div>`;
+    <div class="row" style="margin:22px 0"><button class="btn grow" id="save">Speichern</button><button class="btn ghost" id="ec">Abbrechen</button></div>`;
+  $('#eb').onclick = $('#ec').onclick = () => zurueck(r ? '#/r/' + r.id : '#/');
   $('#fb').onclick = () => $('#f').click();
   $('#f').onchange = async e => { const file = e.target.files[0]; if (!file) return; img = await resizeImg(file); $('#pv').src = img; $('#pv').hidden = !img; $('#fx').hidden = !img; };
   $('#fx').onclick = () => { img = ''; $('#pv').hidden = true; $('#fx').hidden = true; };
@@ -968,10 +1113,12 @@ function viewEdit(id) {
       steps: $('#s').value.split('\n').map(l => l.trim()).filter(Boolean), notes: $('#n').value.trim(), img, src: $('#src').value.trim()
     };
     let rid;
-    if (r) { Object.assign(r, data); rid = r.id; }
+    if (r) { Object.assign(r, data); delete r.seed; rid = r.id; }
     else { rid = uid(); recipes.push({ id: rid, fav: false, created: Date.now(), ...data }); }
     delete scale[rid]; draft = null;
-    if (saveR()) { toast('Gespeichert ✨'); go('#/r/' + rid); }
+    // Auch bei vollem Speicher weitergehen (zweite Kopie), sonst entstünden doppelte Rezepte
+    if (saveR()) toast('Gespeichert ✨');
+    if (r) zurueck('#/r/' + rid); else ersetze('#/r/' + rid);
   };
 }
 
@@ -980,18 +1127,14 @@ let calcSel = {}; // rezeptId -> Faktor
 function viewCalc() {
   nav('calc');
   const ids = Object.keys(calcSel).filter(byId);
-  const total = new Map();
-  ids.forEach(id => byId(id).ingredients.forEach(i => {
-    const s = scaleAmt(i.a, i.u, calcSel[id]), key = i.n.trim().toLowerCase() + '|' + s.u;
-    const e = total.get(key);
-    if (e && e.a !== null && s.a !== null) e.a += s.a; else if (!e) total.set(key, { a: s.a, u: s.u, n: i.n });
-  }));
-  const totals = [...total.values()].map(t => { const s = scaleAmt(t.a, t.u, 1); return { a: s.a, u: s.u, n: t.n }; });
+  const total = [];
+  ids.forEach(id => byId(id).ingredients.forEach(i => { const s = scaleAmt(i.a, i.u, calcSel[id]); mergeIng(total, { a: s.a, u: s.u, n: i.n }); }));
+  const totals = total.map(t => { const s = scaleAmt(t.a, t.u, 1); return { a: s.a, u: s.u, n: t.n }; });
   app.innerHTML = `
     <h1>Rechner</h1>
     <div class="hint" style="margin:-6px 0 12px">Wähle ein oder mehrere Rezepte, stelle die Portionen ein oder gib eine Menge vor, die du hast – die Küchenfee rechnet alles um und fasst die Zutaten zusammen.</div>
     ${how('So geht’s', ['Unter „Rezept hinzufügen“ ein Rezept wählen – du kannst mehrere kombinieren.', 'Mit − / + die Portionen ändern <b>oder</b> bei einer Zutat die Menge eintippen, die du hast; alles andere rechnet mit.', 'Unten stehen die zusammengefassten Gesamtmengen aller Rezepte.', '<b>Auf die Einkaufsliste</b> übernimmt sie, <b>Teilen</b> schickt sie weiter.'])}
-    <select id="cs"><option value="">＋ Rezept hinzufügen …</option>${recipes.filter(r => !ids.includes(r.id)).sort((a, b) => a.title.localeCompare(b.title, 'de')).map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join('')}</select>
+    <select id="cs"><option value="">＋ Rezept hinzufügen …</option>${recipes.filter(r => !ids.includes(r.id)).sort((a, b) => a.title.localeCompare(b.title, 'de')).map(r => `<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('')}</select>
     ${ids.map(id => {
       const r = byId(id), P = calcSel[id] * r.portions;
       return `<div class="opt" style="margin-top:14px" data-rid="${id}"><div class="row" style="flex-wrap:nowrap"><h3 class="grow" style="margin:0">${EMOJI[r.cat] || ''} ${esc(r.title)}</h3><button class="btn ghost sm" data-rm="${id}">✕</button></div>
@@ -1021,7 +1164,7 @@ function viewCalc() {
 function viewShop() {
   nav('shop');
   const open = shop.filter(s => !s.done), done = shop.filter(s => s.done);
-  const item = s => `<div class="shop-item ${s.done ? 'done' : ''}"><input type="checkbox" data-d="${s.id}" ${s.done ? 'checked' : ''} aria-label="erledigt"><span>${esc(ingText(s))}</span><button class="x" data-x="${s.id}" aria-label="Löschen">✕</button></div>`;
+  const item = s => `<div class="shop-item ${s.done ? 'done' : ''}"><input type="checkbox" data-d="${s.id}" ${s.done ? 'checked' : ''} aria-label="erledigt"><span data-s>${esc(ingText(s))}</span><button class="x" data-x="${s.id}" aria-label="Löschen">✕</button></div>`;
   app.innerHTML = `
     <h1>Einkaufsliste</h1>
  ${how('So benutzt du die Einkaufsliste', ['Oben eigene Artikel eintippen („2 Dosen Mais“) und mit + hinzufügen.', 'Aus Rezepten und dem Rechner kommen Zutaten mit einem Tipp hierher; gleiche Zutaten werden zusammengerechnet.', 'Beim Einkaufen Haken setzen: Erledigtes rutscht nach unten. ✕ löscht einen Eintrag.', '<b>Teilen</b> schickt die Liste (z. B. an Bring! oder per Nachricht).'])}
@@ -1035,7 +1178,11 @@ function viewShop() {
       <div class="hint">🛍 Bring!: Bei Rezepten mit Quell-Link gibt es „In Bring! öffnen“. Für diese Liste: Teilen antippen und, falls angeboten, Bring! wählen – sonst Liste kopieren und dort einfügen.</div>` : ''}`;
   $('#af').onsubmit = e => { e.preventDefault(); const v = $('#ai').value.trim(); if (!v) return; addToShop(parseIng(v)); saveS(); viewShop(); $('#ai').focus(); };
   app.querySelectorAll('[data-d]').forEach(c => c.onchange = () => { shop.find(s => s.id === c.dataset.d).done = c.checked; saveS(); viewShop(); });
-  app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { shop = shop.filter(s => s.id !== b.dataset.x); saveS(); viewShop(); });
+  app.querySelectorAll('[data-s]').forEach(t => t.onclick = () => t.previousElementSibling.click());
+  app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    const i = shop.findIndex(s => s.id === b.dataset.x), [weg] = shop.splice(i, 1); saveS(); viewShop();
+    toast('Gelöscht: ' + weg.n, 'Rückgängig', () => { shop.splice(i, 0, weg); saveS(); if (curHash === '/shop') viewShop(); else nav(); });
+  });
   $('#cd')?.addEventListener('click', () => { shop = shop.filter(s => !s.done); saveS(); viewShop(); });
   $('#ca')?.addEventListener('click', () => { if (confirm('Gesamte Einkaufsliste leeren?')) { shop = []; saveS(); viewShop(); } });
   $('#sh')?.addEventListener('click', () => shareText('Einkaufsliste', 'Einkaufsliste:\n' + open.map(s => '- ' + ingText(s)).join('\n')));
@@ -1052,7 +1199,7 @@ function viewHelp() {
     ${sec('🔗 2. Rezept von einer Webseite (z. B. Chefkoch)', ['Unten <b>Neu</b> tippen, Karte <b>„Von einer Webseite“</b>.', 'Adresse des Rezepts mit <b>Einfügen</b> übernehmen und <b>Rezept holen</b> tippen.', 'Zutaten, Schritte, Zeit und Foto werden übernommen. Kurz prüfen, ggf. Kategorie ändern, <b>Speichern</b>.', 'Klappt eine Seite nicht: Rezepttext kopieren und in die Karte „Text einfügen“ einfügen und <b>Übernehmen</b> tippen.'])}
     ${sec('✍️ 3. Handschrift fotografieren', ['Einmalig: auf <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> kostenlosen Schlüssel erzeugen, kopieren und in der App einfügen. Danach <b>Verbindung testen</b>.', '<b>Foto aufnehmen / wählen</b>: Rezeptkarte oder Heft bei gutem Licht und flach fotografieren. Mehrere Seiten gehen auf einmal.', 'Nur Handschrift wird gelesen, Gedrucktes wie Kalender oder Briefkopf wird ignoriert. Das dauert etwa 10–30 Sekunden.', 'Ergebnis prüfen (Mengen, Namen), korrigieren, <b>Speichern</b>. Das Foto kann beim Rezept bleiben.', 'Gedruckte Kochbuchseiten: „Gedruckten Text lesen“ (ohne Schlüssel, etwas ungenauer).'])}
     ${sec('✏️ 4. Selbst schreiben', ['<b>Neu</b> → „Von Hand eintragen“ → <b>Neues Rezept</b>.', 'Titel, Kategorie, Portionen und Zeit eintragen.', 'Zutaten <b>eine pro Zeile</b>, z. B. „250 g Mehl“ oder „2 EL Öl“. Schritte ebenfalls eine pro Zeile.', 'Foto hinzufügen (optional), <b>Speichern</b>.'])}
-    ${sec('🍳 5. Kochen', ['In <b>Rezepte</b> nach Kategorie oder Suche wählen, Rezept antippen. Herz = Favorit.', 'Mit − / + die <b>Portionen</b> ändern, alle Mengen rechnen mit.', 'Eine Zutat antippen und angeben, wie viel du <b>da hast</b> – die Menge passt sich an.', '<b>Kochmodus</b>: große Schrift, ein Schritt pro Seite, Bildschirm bleibt an, Timer bei Zeitangaben.'])}
+    ${sec('🍳 5. Kochen', ['In <b>Rezepte</b> nach Kategorie oder Suche wählen, Rezept antippen. Herz = Favorit.', 'Mit − / + die <b>Portionen</b> ändern, alle Mengen rechnen mit.', 'Eine Zutat antippen und angeben, wie viel du <b>da hast</b> – die Menge passt sich an.', '<b>Kochmodus</b>: große Schrift, ein Schritt pro Seite (auch per Wischen), Bildschirm bleibt an, Timer bei Zeitangaben.'])}
     ${sec('🧮 6. Portionsrechner', ['Unten <b>Rechner</b>.', 'Ein oder mehrere Rezepte auswählen, je Rezept Portionen einstellen.', 'Bei jeder Zutat lässt sich die Menge direkt ändern, alles andere rechnet mit.', 'Unten stehen die zusammengefassten Gesamtmengen. Von dort geht es mit einem Tipp auf die Einkaufsliste oder zum Teilen.'])}
     ${sec('🛒 7. Einkaufsliste', ['Im Rezept oder im Rechner <b>„Alles auf die Einkaufsliste“</b> (Rezept) bzw. <b>„Auf die Einkaufsliste“</b> (Rechner) tippen.', 'Unter <b>Einkauf</b> Artikel beim Einkaufen abhaken, einzeln löschen oder alles leeren.', 'Rezepte mit Quell-Link haben „In Bring! öffnen“ (Bring! liest die Seite selbst ein).'])}
     ${sec('📤 8. Rezepte teilen', ['Rezept öffnen, <b>Teilen</b> tippen.', 'Wählen: <b>Link</b> (der Empfänger tippt ihn, das Rezept erscheint in seiner Küchenfee), <b>Text</b> (Nachricht) oder <b>Datei</b>.', 'Der Empfänger prüft und tippt <b>Speichern</b>.'])}
@@ -1087,32 +1234,56 @@ function viewMore() {
     try {
       const d = JSON.parse(await e.target.files[0].text());
       const inc = Array.isArray(d) ? d : d.recipes; if (!Array.isArray(inc)) throw 0;
-      let added = 0;
+      let added = 0, da = 0, posten = 0;
+      // Dateien können von anderen stammen: Kennung und Bild nur in erlaubter Form übernehmen
+      const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
+      const okImg = v => typeof v === 'string' && /^data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
+      const okIng = i => typeof i === 'string' ? parseIng(i) : { a: i && i.a !== null && isFinite(i.a) ? +i.a : null, u: String(i?.u || ''), n: String(i?.n || '') };
       inc.forEach(x => {
-        if (!x || !x.title || byId(x.id)) return;
-        recipes.push({ id: x.id || uid(), title: String(x.title), cat: CATS.includes(x.cat) ? x.cat : (x.cat === 'Hauptgericht' ? 'Kochen' : 'Sonstiges'), portions: +x.portions || 4, time: +x.time || 0,
-          ingredients: (x.ingredients || []).map(i => typeof i === 'string' ? parseIng(i) : { a: i.a ?? null, u: i.u || '', n: String(i.n || '') }),
-          steps: (x.steps || []).map(String), notes: x.notes || '', img: x.img || '', src: x.src || '', fav: !!x.fav, created: x.created || Date.now() });
+        if (!x || !x.title) return;
+        if (byId(x.id)) { da++; return; }
+        recipes.push({ id: okId(x.id), title: String(x.title), cat: CATS.includes(x.cat) ? x.cat : (x.cat === 'Hauptgericht' ? 'Kochen' : 'Sonstiges'), portions: +x.portions || 4, time: +x.time || 0,
+          ingredients: (x.ingredients || []).map(okIng).filter(i => i.n),
+          steps: (x.steps || []).map(String), notes: String(x.notes || ''), img: okImg(x.img), src: String(x.src || ''), fav: !!x.fav, created: +x.created || Date.now(), ...(x.seed ? { seed: true } : {}) });
         added++;
       });
-      log('import', added + ' Rezepte importiert'); saveR(); toast(added + ' Rezepte importiert'); viewMore();
-    } catch { toast('Datei konnte nicht gelesen werden'); }
+      // Einkaufsliste aus dem Backup mit zurückholen
+      (Array.isArray(d.shop) ? d.shop : []).forEach(s => {
+        if (!s || !s.n || shop.some(x => x.id === s.id)) return;
+        shop.push({ id: okId(s.id), ...okIng(s), done: !!s.done }); posten++;
+      });
+      const msg = added + ' Rezepte importiert' + (da ? ', ' + da + ' schon vorhanden' : '') + (posten ? ', ' + posten + ' Einkaufsposten' : '');
+      log('import', msg); if (added) saveR(); if (posten) saveS(); viewMore(); toast(msg);
+    } catch { log('import', 'Datei nicht lesbar'); e.target.value = ''; toast('Datei konnte nicht gelesen werden'); }
   };
 }
 
 /* ================= Start ================= */
 (async function boot() {
   try { navigator.storage?.persist?.(); } catch {}
+  const raw = localStorage.getItem(RKEY);
+  if (raw && load(RKEY, null) === null) { try { localStorage.setItem(RKEY + '.defekt', raw); } catch {} log('speicher', 'Rezeptdaten unlesbar, Kopie aufbewahrt'); }
+  // War localStorage beim letzten Speichern voll, gilt die zweite Kopie
+  for (const k of [RKEY, SKEY]) {
+    if (await idbGet(k + '.vorn') !== true) continue;
+    const v = await idbGet(k); if (Array.isArray(v)) { if (k === RKEY) recipes = v; else shop = v; }
+  }
   if (!recipes.length) {
     const fromIdb = await idbGet(RKEY);              // localStorage leer? -> zweite Kopie holen
     if (Array.isArray(fromIdb) && fromIdb.length) {
       recipes = fromIdb; const s = await idbGet(SKEY); if (Array.isArray(s) && !shop.length) shop = s;
       store(RKEY, recipes); store(SKEY, shop); setTimeout(() => toast('Rezepte aus der Sicherungskopie wiederhergestellt'), 400);
-    } else if (!localStorage.getItem(RKEY)) { recipes = seed(); saveR(); }
+    } else if (!raw || load(RKEY, null) === null) { recipes = seed(); saveR(); }
   } else { idbSet(RKEY, recipes); idbSet(SKEY, shop); }
-  render();
+  render(); if (timers.length) drawTimers();
 })();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Zweites Fenster offen: Änderungen übernehmen statt später zu überschreiben */
+window.addEventListener('storage', e => { if (e.key === RKEY) recipes = load(RKEY, recipes); if (e.key === SKEY) shop = load(SKEY, shop); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const hatte = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatte) toast('Neue Version bereit', 'Neu laden', () => location.reload()); });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

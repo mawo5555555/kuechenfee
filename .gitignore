@@ -1,0 +1,5 @@
+_archiv/
+*.bak-*
+.DS_Store
+STAND.md
+CLAUDE.md

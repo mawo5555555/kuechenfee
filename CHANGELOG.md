@@ -2,6 +2,25 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.9 – 11.12.2026
+Behoben:
+- Voller Speicher: Änderungen bleiben in der zweiten Kopie erhalten (vorher beim Neustart verloren, doppelte Rezepte möglich)
+- Backup einlesen holt auch die Einkaufsliste zurück; fremde Dateien können keinen Code mehr einschleusen
+- Update löscht nur noch eigene Zwischenspeicher (nicht die anderer Apps auf derselben Adresse)
+- Kochmodus: lange Zutatenliste oben erreichbar; Timer verdecken den Kopf nicht mehr, ✕ reagiert zuverlässig, Ton auch am iPhone vorbereitet, Timer überstehen Neuladen
+- Timer-Knöpfe bei „1,5 Stunden“, „1 Minute“, „½ Stunde“ richtig
+- Mengen: „1.000 g“ = tausend, „2-3 Eier“ bleibt stehen, g+kg und ml+l werden zusammengerechnet
+- Kategorie: „Reis“ ist kein Dessert, „Backofen“ macht nichts zum Backrezept; Titel mit „von“ werden nicht mehr gekürzt
+- Zurück führt nach Kochen/Speichern nicht mehr in Kochmodus oder Formular
+- Texterkennung: „ı Zwiebel“ und „11 Brühe“ werden korrigiert
+- Feld für den Gemini-Schlüssel richtig gestaltet
+Verbessert:
+- Menge antippen: eigenes Eingabeblatt (versteht „1 ½“)
+- Einkaufsliste: ganze Zeile hakt ab, Löschen mit „Rückgängig“
+- Kochmodus: Wischen; Liste merkt sich die Scrollposition
+- Animationen wie in der Maggie-App (gleitender Reiter, Einblenden, Blätter, Herz), „Bewegung reduzieren“ wird beachtet
+- Hinweis „Neue Version bereit – Neu laden“
+
 ## V1.8 – 09.12.2026
 - Schwebende Leiste mit SVG-Icons statt Emoji (Teil-Anpassung ans Maggie-Design)
 
