@@ -2,6 +2,10 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.9.1 – 16.12.2026
+Angepasst:
+- iPad/Desktop quer (ab 1000 px Breite): Rezeptliste nutzt bis 1120 px Breite mit mehr Spalten. iPhone und iPad hoch unverändert. Daten unverändert.
+
 ## V1.9 – 11.12.2026
 Behoben:
 - Voller Speicher: Änderungen bleiben in der zweiten Kopie erhalten (vorher beim Neustart verloren, doppelte Rezepte möglich)

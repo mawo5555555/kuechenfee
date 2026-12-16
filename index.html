@@ -190,6 +190,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 .logbuch{max-height:240px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--acc-soft);border-radius:12px;padding:10px;margin:8px 0;word-break:break-word}
 .logbuch div{padding:2px 0;border-bottom:1px solid var(--line)}
 @media print{nav,.fab,.top,.noprint,.hero .fl{display:none!important}body{padding:0;background:#fff}}
+/* V1.9.1: iPad/Desktop quer ab 1000 px: Rezeptliste nutzt die Breite (iPhone/hoch unverändert) */
+@media(min-width:1000px){#app:has(.grid){max-width:1120px}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 </style>
 </head>
 <body>
@@ -199,8 +201,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '1.9';
-const VERSION_DATE = '11.12.2026';
+const VERSION = '1.9.1';
+const VERSION_DATE = '16.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
