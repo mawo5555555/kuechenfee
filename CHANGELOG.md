@@ -2,6 +2,10 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.9.4 – 18.12.2026
+Behoben:
+- Abfotografierte Rezeptzettel erscheinen nicht mehr als Gerichtbild; Liste und Rezept zeigen das passende Bild, der Zettel bleibt im Rezept unter „Originalzettel ansehen“. Gespeicherte Daten unverändert.
+
 ## V1.9.3 – 18.12.2026
 Behoben:
 - Lachsroulade (auch Lachsrolle/-röllchen) zeigt ein eigenes Foto. Daten unverändert.

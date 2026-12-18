@@ -1,4 +1,4 @@
-const CACHE = 'kuechenfee-v1.9.3';
+const CACHE = 'kuechenfee-v1.9.4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'img/kochen.jpg', 'img/backen.jpg', 'img/suppe.jpg', 'img/salat.jpg', 'img/fruehstueck.jpg', 'img/dessert.jpg', 'img/beilage.jpg', 'img/snack.jpg', 'img/getraenk.jpg', 'img/sonstiges.jpg', 'img/kaesekuchen.jpg', 'img/streusel.jpg', 'img/muffins.jpg', 'img/brownies.jpg', 'img/torte.jpg', 'img/hefezopf.jpg', 'img/broetchen.jpg', 'img/pizza.jpg', 'img/waffeln.jpg', 'img/brot.jpg', 'img/kekse.jpg', 'img/lachsroulade.jpg'];
 
 self.addEventListener('install', e => {

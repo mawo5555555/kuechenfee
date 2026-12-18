@@ -201,7 +201,7 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '1.9.3';
+const VERSION = '1.9.4';
 const VERSION_DATE = '18.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -230,7 +230,33 @@ const TITLEIMG = [
   [/waffel/i, 'img/waffeln.jpg'],
   [/brot(?!aufstrich|zeit)|sauerteig|toastbrot/i, 'img/brot.jpg']
 ];
-const picOf = r => { if (r.img) return r.img; const t = r.title || ''; const m = ['Suppe','Getränk'].includes(r.cat) ? null : TITLEIMG.find(x => (r.cat !== 'Salat' || x[1] === 'img/lachsroulade.jpg') && (r.cat !== 'Kochen' || /pizza|lachsroulade/.test(x[1])) && x[0].test(t)); return m ? m[1] : (CATIMG[r.cat] || CATIMG.Sonstiges); };
+/* Abfotografierte Zettel (imgDoc) sind Dokumente, keine Gerichtbilder. Alte Rezepte ohne Kennung und ohne Quelle:
+   sieht die Bildmitte nach Papier aus (hell, kaum Farbe)? Nur im Speicher gemerkt, die Daten bleiben unverändert. */
+const paper = new Map();
+const isScan = r => !!r.img && (r.imgDoc === true || (r.imgDoc === undefined && !r.src && paper.get(r.img) === true));
+function looksLikePaper(src) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const N = 80, c = document.createElement('canvas'); c.width = c.height = N;
+      const x = c.getContext('2d');
+      x.drawImage(im, im.width * .2, im.height * .2, im.width * .6, im.height * .6, 0, 0, N, N);
+      const d = x.getImageData(0, 0, N, N).data; let hell = 0, bunt = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const max = Math.max(d[i], d[i + 1], d[i + 2]), diff = max - Math.min(d[i], d[i + 1], d[i + 2]);
+        if (max > 110 && diff < 75) hell++;
+        if (max > 60 && diff > 90) bunt++;
+      }
+      res(hell / (N * N) > .7 && bunt / (N * N) < .05);
+    };
+    im.onerror = () => res(false);
+    im.src = src;
+  });
+}
+async function checkScans() {
+  for (const r of recipes) if (r.img && r.imgDoc === undefined && !r.src && !paper.has(r.img)) paper.set(r.img, await looksLikePaper(r.img));
+}
+const picOf = r => { if (r.img && !isScan(r)) return r.img; const t = r.title || ''; const m = ['Suppe','Getränk'].includes(r.cat) ? null : TITLEIMG.find(x => (r.cat !== 'Salat' || x[1] === 'img/lachsroulade.jpg') && (r.cat !== 'Kochen' || /pizza|lachsroulade/.test(x[1])) && x[0].test(t)); return m ? m[1] : (CATIMG[r.cat] || CATIMG.Sonstiges); };
 const phStyle = c => `background:linear-gradient(135deg,${(COL[c] || COL.Sonstiges)[0]},${(COL[c] || COL.Sonstiges)[1]})`;
 const RKEY = 'kuechenfee.v1', SKEY = 'kuechenfee.einkauf.v1';
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
@@ -782,6 +808,7 @@ function viewRecipe(id) {
       <button class="circ fl noprint ${r.fav ? 'on' : ''}" style="right:12px" id="fav" aria-label="Favorit">${r.fav ? '♥' : '♡'}</button></div>
     <h1>${esc(r.title)}</h1>
     <div class="meta"><span class="pill">${EMOJI[r.cat] || ''} ${esc(r.cat)}</span>${r.time ? `<span>⏱ ${r.time} Min</span>` : ''}</div>
+    ${isScan(r) ? `<details class="how noprint"><summary>📄 Originalzettel ansehen <img src="${esc(r.img)}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-left:8px"></summary><img src="${esc(r.img)}" alt="Originalzettel" style="width:100%;border-radius:12px;margin-top:8px"></details>` : ''}
     ${su ? `<div class="src">Quelle: <a href="${esc(su)}" target="_blank" rel="noopener">${esc(host(su))}</a></div>` : ''}
     <div class="hint noprint" style="margin:10px 0 0">− / + stellt die Portionen ein, alle Mengen rechnen mit. <b>Kochen</b> öffnet den Kochmodus: ein Schritt pro Seite, Bildschirm bleibt an.</div>
     <div class="row noprint" style="margin:8px 0 4px">
@@ -1073,6 +1100,7 @@ function viewImport() {
         d = parseRecipeText(cleanOcr(text)); d.rawText = text;
       }
       d.img = $('#keep').checked ? await resizeImg(files[0]) : '';
+      if (d.img) d.imgDoc = true;
       open(d);
     } catch (err) { log('import', 'Foto fehlgeschlagen: ' + err.message); say2(err.message, true); }
     $('#phb').disabled = $('#phb2').disabled = false; e.target.value = '';
@@ -1130,6 +1158,8 @@ function viewEdit(id) {
       ingredients: $('#i').value.split('\n').map(l => l.trim()).filter(Boolean).map(parseIng),
       steps: $('#s').value.split('\n').map(l => l.trim()).filter(Boolean), notes: $('#n').value.trim(), img, src: $('#src').value.trim()
     };
+    const imgDoc = !img ? undefined : img === base?.img ? base.imgDoc : false; // neu gewähltes Foto ist ein Gerichtfoto
+    data.imgDoc = imgDoc;
     let rid;
     if (r) { Object.assign(r, data); delete r.seed; rid = r.id; }
     else { rid = uid(); recipes.push({ id: rid, fav: false, created: Date.now(), ...data }); }
@@ -1262,7 +1292,7 @@ function viewMore() {
         if (byId(x.id)) { da++; return; }
         recipes.push({ id: okId(x.id), title: String(x.title), cat: CATS.includes(x.cat) ? x.cat : (x.cat === 'Hauptgericht' ? 'Kochen' : 'Sonstiges'), portions: +x.portions || 4, time: +x.time || 0,
           ingredients: (x.ingredients || []).map(okIng).filter(i => i.n),
-          steps: (x.steps || []).map(String), notes: String(x.notes || ''), img: okImg(x.img), src: String(x.src || ''), fav: !!x.fav, created: +x.created || Date.now(), ...(x.seed ? { seed: true } : {}) });
+          steps: (x.steps || []).map(String), notes: String(x.notes || ''), img: okImg(x.img), ...(typeof x.imgDoc === 'boolean' ? { imgDoc: x.imgDoc } : {}), src: String(x.src || ''), fav: !!x.fav, created: +x.created || Date.now(), ...(x.seed ? { seed: true } : {}) });
         added++;
       });
       // Einkaufsliste aus dem Backup mit zurückholen
@@ -1271,7 +1301,7 @@ function viewMore() {
         shop.push({ id: okId(s.id), ...okIng(s), done: !!s.done }); posten++;
       });
       const msg = added + ' Rezepte importiert' + (da ? ', ' + da + ' schon vorhanden' : '') + (posten ? ', ' + posten + ' Einkaufsposten' : '');
-      log('import', msg); if (added) saveR(); if (posten) saveS(); viewMore(); toast(msg);
+      log('import', msg); if (added) { saveR(); await checkScans(); } if (posten) saveS(); viewMore(); toast(msg);
     } catch { log('import', 'Datei nicht lesbar'); e.target.value = ''; toast('Datei konnte nicht gelesen werden'); }
   };
 }
@@ -1293,10 +1323,11 @@ function viewMore() {
       store(RKEY, recipes); store(SKEY, shop); setTimeout(() => toast('Rezepte aus der Sicherungskopie wiederhergestellt'), 400);
     } else if (!raw || load(RKEY, null) === null) { recipes = seed(); saveR(); }
   } else { idbSet(RKEY, recipes); idbSet(SKEY, shop); }
+  await checkScans();
   render(); if (timers.length) drawTimers();
 })();
 /* Zweites Fenster offen: Änderungen übernehmen statt später zu überschreiben */
-window.addEventListener('storage', e => { if (e.key === RKEY) recipes = load(RKEY, recipes); if (e.key === SKEY) shop = load(SKEY, shop); });
+window.addEventListener('storage', e => { if (e.key === RKEY) { recipes = load(RKEY, recipes); checkScans(); } if (e.key === SKEY) shop = load(SKEY, shop); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hatte = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatte) toast('Neue Version bereit', 'Neu laden', () => location.reload()); });
