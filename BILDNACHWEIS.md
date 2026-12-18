@@ -11,3 +11,4 @@ Fotos von Wikimedia Commons (zugeschnitten, verkleinert):
 - img/brownies.jpg: File:Brownies cake.jpg (CC BY-SA 4.0), Wikimedia Commons
 - img/waffeln.jpg: File:Gaufre molle.jpg (Public domain), Wikimedia Commons
 - img/kekse.jpg: File:Weihnachten 2020 Weihnachtsplätzchen 22.jpg (CC BY-SA 4.0), Wikimedia Commons
+- img/lachsroulade.jpg: File:Lachsroulade 4813.JPG, Karl Gruber (CC BY-SA 4.0, zugeschnitten), Wikimedia Commons

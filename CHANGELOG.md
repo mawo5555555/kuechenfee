@@ -2,6 +2,10 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.9.3 – 18.12.2026
+Behoben:
+- Lachsroulade (auch Lachsrolle/-röllchen) zeigt ein eigenes Foto. Daten unverändert.
+
 ## V1.9.2 – 18.12.2026
 Behoben:
 - Rezeptbilder passen jetzt zum Titel: statt einem Bild je Kategorie (alle Backrezepte = Apfelkuchen) wählt die App nach Stichwort im Titel ein passendes Foto (Käsekuchen, Streusel/Blechkuchen, Muffins, Brownies, Torte, Hefezopf, Plätzchen, Brötchen, Brot, Pizza, Waffeln, Apfelkuchen). Ohne Treffer bleibt das Kategoriebild. Eigene Fotos an Rezepten haben immer Vorrang. Gespeicherte Rezepte/Daten unverändert.
