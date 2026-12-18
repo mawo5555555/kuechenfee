@@ -2,6 +2,11 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.9.2 – 18.12.2026
+Behoben:
+- Rezeptbilder passen jetzt zum Titel: statt einem Bild je Kategorie (alle Backrezepte = Apfelkuchen) wählt die App nach Stichwort im Titel ein passendes Foto (Käsekuchen, Streusel/Blechkuchen, Muffins, Brownies, Torte, Hefezopf, Plätzchen, Brötchen, Brot, Pizza, Waffeln, Apfelkuchen). Ohne Treffer bleibt das Kategoriebild. Eigene Fotos an Rezepten haben immer Vorrang. Gespeicherte Rezepte/Daten unverändert.
+- Fotos: Wikimedia Commons, Nachweis in BILDNACHWEIS.md
+
 ## V1.9.1 – 16.12.2026
 Angepasst:
 - iPad/Desktop quer (ab 1000 px Breite): Rezeptliste nutzt bis 1120 px Breite mit mehr Spalten. iPhone und iPad hoch unverändert. Daten unverändert.

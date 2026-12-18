@@ -201,8 +201,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '1.9.1';
-const VERSION_DATE = '16.12.2026';
+const VERSION = '1.9.2';
+const VERSION_DATE = '18.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
@@ -214,7 +214,22 @@ const EMOJI = {Kochen:'🍝',Backen:'🥧',Suppe:'🍲',Salat:'🥗','Frühstüc
 const COL = {Kochen:['#f8c08a','#e8795e'],Backen:['#f9dc9c','#e9a45e'],Suppe:['#f6c98a','#d9794b'],Salat:['#c9e5b0','#80b06a'],'Frühstück':['#ffe59a','#f4a259'],
   Dessert:['#fbc3d3','#e4789c'],Beilage:['#ecd8aa','#c69c5d'],Snack:['#ecd0a8','#b97b50'],'Getränk':['#b4dcee','#5f9fc6'],Sonstiges:['#dccdc0','#a99182']};
 const CATIMG = {Kochen:'img/kochen.jpg',Backen:'img/backen.jpg',Suppe:'img/suppe.jpg',Salat:'img/salat.jpg','Frühstück':'img/fruehstueck.jpg',Dessert:'img/dessert.jpg',Beilage:'img/beilage.jpg',Snack:'img/snack.jpg','Getränk':'img/getraenk.jpg',Sonstiges:'img/sonstiges.jpg'};
-const picOf = r => r.img || CATIMG[r.cat] || CATIMG.Sonstiges;
+/* Standardbild nach Titel (nur wenn kein eigenes Foto): erste passende Regel gewinnt, sonst Kategoriebild */
+const TITLEIMG = [
+  [/k[äa]sekuchen|cheesecake|quarkkuchen|quarktorte/i, 'img/kaesekuchen.jpg'],
+  [/apfel(kuchen|torte|tarte)|apple/i, 'img/backen.jpg'],
+  [/streusel|blechkuchen|butterkuchen|zwetschgenkuchen|pflaumenkuchen/i, 'img/streusel.jpg'],
+  [/muffin|cupcake/i, 'img/muffins.jpg'],
+  [/brownie/i, 'img/brownies.jpg'],
+  [/schwarzw[äa]lder kirsch|torte(?!ll)/i, 'img/torte.jpg'],
+  [/keks|pl[äa]tzchen|spritzgeb|pl[äa]tzen|vanillekipferl|spekulatius/i, 'img/kekse.jpg'],
+  [/hefezopf|zopf|stollen|hefekranz/i, 'img/hefezopf.jpg'],
+  [/br[öo]tchen|semmel(?!kn|br[öo]s)|baguette|ciabatta|laugen/i, 'img/broetchen.jpg'],
+  [/pizza|flammkuchen|focaccia/i, 'img/pizza.jpg'],
+  [/waffel/i, 'img/waffeln.jpg'],
+  [/brot(?!aufstrich|zeit)|sauerteig|toastbrot/i, 'img/brot.jpg']
+];
+const picOf = r => { if (r.img) return r.img; const t = r.title || ''; const m = ['Suppe','Salat','Getränk'].includes(r.cat) ? null : TITLEIMG.find(x => (r.cat !== 'Kochen' || x[1] === 'img/pizza.jpg') && x[0].test(t)); return m ? m[1] : (CATIMG[r.cat] || CATIMG.Sonstiges); };
 const phStyle = c => `background:linear-gradient(135deg,${(COL[c] || COL.Sonstiges)[0]},${(COL[c] || COL.Sonstiges)[1]})`;
 const RKEY = 'kuechenfee.v1', SKEY = 'kuechenfee.einkauf.v1';
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
