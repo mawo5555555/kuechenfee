@@ -201,8 +201,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '1.9.4';
-const VERSION_DATE = '18.12.2026';
+const VERSION = '1.9.5';
+const VERSION_DATE = '19.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
@@ -219,6 +219,13 @@ const TITLEIMG = [
   [/lachs[\s-]*(roulade|rolle|r[öo]llchen)/i, 'img/lachsroulade.jpg'],
   [/k[äa]sekuchen|cheesecake|quarkkuchen|quarktorte/i, 'img/kaesekuchen.jpg'],
   [/apfel(kuchen|torte|tarte)|apple/i, 'img/backen.jpg'],
+  [/marmor[\s-]*(kuchen|g[uü]gelhupf)/i, 'img/marmorkuchen.jpg'],
+  [/zitronen?[\s-]*(r[üu]hr)?kuchen/i, 'img/zitronenkuchen.jpg'],
+  [/schoko[\wäöü-]*(kuchen|torte|tarte)|chocolate cake/i, 'img/schokokuchen.jpg'],
+  [/r[üu]hrkuchen|g[uü]gelhupf|napfkuchen/i, 'img/ruehrkuchen.jpg'],
+  [/tiramisu/i, 'img/tiramisu.jpg'],
+  [/pfannkuchen|cr[êe]pe|eierkuchen/i, 'img/pfannkuchen.jpg'],
+  [/bolognese/i, 'img/bolognese.jpg'],
   [/streusel|blechkuchen|butterkuchen|zwetschgenkuchen|pflaumenkuchen/i, 'img/streusel.jpg'],
   [/muffin|cupcake/i, 'img/muffins.jpg'],
   [/brownie/i, 'img/brownies.jpg'],
@@ -256,7 +263,7 @@ function looksLikePaper(src) {
 async function checkScans() {
   for (const r of recipes) if (r.img && r.imgDoc === undefined && !r.src && !paper.has(r.img)) paper.set(r.img, await looksLikePaper(r.img));
 }
-const picOf = r => { if (r.img && !isScan(r)) return r.img; const t = r.title || ''; const m = ['Suppe','Getränk'].includes(r.cat) ? null : TITLEIMG.find(x => (r.cat !== 'Salat' || x[1] === 'img/lachsroulade.jpg') && (r.cat !== 'Kochen' || /pizza|lachsroulade/.test(x[1])) && x[0].test(t)); return m ? m[1] : (CATIMG[r.cat] || CATIMG.Sonstiges); };
+const picOf = r => { if (r.img && !isScan(r)) return r.img; const t = r.title || ''; const m = ['Suppe','Getränk'].includes(r.cat) ? null : TITLEIMG.find(x => (r.cat !== 'Salat' || x[1] === 'img/lachsroulade.jpg') && (r.cat !== 'Kochen' || /pizza|lachsroulade|bolognese|pfannkuchen/.test(x[1])) && x[0].test(t)); return m ? m[1] : (CATIMG[r.cat] || CATIMG.Sonstiges); };
 const phStyle = c => `background:linear-gradient(135deg,${(COL[c] || COL.Sonstiges)[0]},${(COL[c] || COL.Sonstiges)[1]})`;
 const RKEY = 'kuechenfee.v1', SKEY = 'kuechenfee.einkauf.v1';
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
@@ -1251,7 +1258,7 @@ function viewHelp() {
     ${sec('🧮 6. Portionsrechner', ['Unten <b>Rechner</b>.', 'Ein oder mehrere Rezepte auswählen, je Rezept Portionen einstellen.', 'Bei jeder Zutat lässt sich die Menge direkt ändern, alles andere rechnet mit.', 'Unten stehen die zusammengefassten Gesamtmengen. Von dort geht es mit einem Tipp auf die Einkaufsliste oder zum Teilen.'])}
     ${sec('🛒 7. Einkaufsliste', ['Im Rezept oder im Rechner <b>„Alles auf die Einkaufsliste“</b> (Rezept) bzw. <b>„Auf die Einkaufsliste“</b> (Rechner) tippen.', 'Unter <b>Einkauf</b> Artikel beim Einkaufen abhaken, einzeln löschen oder alles leeren.', 'Rezepte mit Quell-Link haben „In Bring! öffnen“ (Bring! liest die Seite selbst ein).'])}
     ${sec('📤 8. Rezepte teilen', ['Rezept öffnen, <b>Teilen</b> tippen.', 'Wählen: <b>Link</b> (der Empfänger tippt ihn, das Rezept erscheint in seiner Küchenfee), <b>Text</b> (Nachricht) oder <b>Datei</b>.', 'Der Empfänger prüft und tippt <b>Speichern</b>.'])}
-    ${sec('💾 9. Sichern und Wiederherstellen', ['<b>Mehr → Backup speichern</b> und „In Dateien sichern“ wählen (am besten iCloud Drive). Alle 14 Tage erinnert die App daran.', 'Neues Gerät oder Datenverlust: <b>Mehr → Backup einlesen</b>, Datei wählen.', 'Zusätzlich hält die App automatisch eine zweite Kopie im Browser. Der Schlüssel für die Handschrift ist nicht im Backup und muss pro Gerät neu eingetragen werden.'])}
+    ${sec('💾 9. Sichern und Wiederherstellen', ['<b>Mehr → Backup speichern</b> und „In Dateien sichern“ wählen (am besten iCloud Drive). Alle 14 Tage erinnert die App daran.', 'Neues Gerät oder Rezepte von jemand anderem: <b>Mehr → Backup einlesen</b>, Datei wählen. Es wird <b>zusammengeführt</b>: nichts wird gelöscht; gleiche Namen mit anderem Inhalt bekommen ein „(2)“.', 'Zusätzlich hält die App automatisch eine zweite Kopie im Browser. Der Schlüssel für die Handschrift ist nicht im Backup und muss pro Gerät neu eingetragen werden.'])}
     ${sec('🆕 10. Updates', ['Die App aktualisiert sich selbst, sobald Internet da ist. Beim nächsten Öffnen oder einmal schließen und neu starten.', 'Die Versionsnummer steht unter <b>Mehr</b>. Neuerungen stehen im Änderungsprotokoll.'])}
     <div style="margin:14px 0"><a class="btn sec" href="#/more">← Zurück</a></div>`;
 }
@@ -1265,7 +1272,7 @@ function viewMore() {
     <div class="opt"><h3>📖 Anleitung</h3><p>Schritt für Schritt: Rezepte sammeln, kochen, rechnen, teilen, sichern.</p><a class="btn sec" href="#/help">Anleitung öffnen</a></div>
     <div class="opt"><h3>🎲 Was koche ich heute?</h3><p>Die Küchenfee wählt ein Rezept aus deiner Sammlung.</p><button class="btn sec" id="rnd">Überrasch mich</button></div>
     <div class="opt"><h3>💾 Backup</h3>
-      <p>${recipes.length} Rezepte gespeichert (ca. ${kb} KB). Die Daten liegen nur auf diesem Gerät – sichere sie ab und zu, besonders bevor du ein neues Gerät nutzt. Mit „Backup einlesen“ kommen die Rezepte auf ein anderes Gerät.</p>
+      <p>${recipes.length} Rezepte gespeichert (ca. ${kb} KB). Die Daten liegen nur auf diesem Gerät – sichere sie ab und zu, besonders bevor du ein neues Gerät nutzt. „Backup einlesen“ führt die Rezepte mit den vorhandenen zusammen, nichts wird überschrieben.</p>
       <div class="row"><button class="btn" id="ex">⬇ Backup speichern</button><button class="btn sec" id="im">⬆ Backup einlesen</button></div>
       <input type="file" id="imf" accept="application/json,.json" style="display:none">
       <div class="hint">${lastBackup() ? 'Letztes Backup: ' + new Date(lastBackup()).toLocaleDateString('de-DE') : 'Noch kein Backup angelegt.'} · Beim Speichern „In Dateien sichern“ wählen, am besten in iCloud Drive. Zusätzlich hält die App automatisch eine zweite Kopie im Browser (<span id="pst">…</span>).</div></div>
@@ -1287,21 +1294,39 @@ function viewMore() {
       const okId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
       const okImg = v => typeof v === 'string' && /^data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
       const okIng = i => typeof i === 'string' ? parseIng(i) : { a: i && i.a !== null && isFinite(i.a) ? +i.a : null, u: String(i?.u || ''), n: String(i?.n || '') };
+      // Zusammenführen: vorher den eigenen Stand sichern, nichts überschreiben
+      await idbSet('kuechenfee.vorimport', { am: Date.now(), recipes: JSON.parse(JSON.stringify(recipes)), shop: JSON.parse(JSON.stringify(shop)) });
+      const stamm = t => String(t).replace(/\s*\(\d+\)$/, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+      const inhalt = r => JSON.stringify([r.ingredients.map(ingText), r.steps, r.notes || '', r.portions]).toLowerCase().replace(/\s+/g, ' ');
+      let doppelt = 0;
       inc.forEach(x => {
         if (!x || !x.title) return;
-        if (byId(x.id)) { da++; return; }
-        recipes.push({ id: okId(x.id), title: String(x.title), cat: CATS.includes(x.cat) ? x.cat : (x.cat === 'Hauptgericht' ? 'Kochen' : 'Sonstiges'), portions: +x.portions || 4, time: +x.time || 0,
+        const neu = { id: okId(x.id), title: String(x.title), cat: CATS.includes(x.cat) ? x.cat : (x.cat === 'Hauptgericht' ? 'Kochen' : 'Sonstiges'), portions: +x.portions || 4, time: +x.time || 0,
           ingredients: (x.ingredients || []).map(okIng).filter(i => i.n),
-          steps: (x.steps || []).map(String), notes: String(x.notes || ''), img: okImg(x.img), ...(typeof x.imgDoc === 'boolean' ? { imgDoc: x.imgDoc } : {}), src: String(x.src || ''), fav: !!x.fav, created: +x.created || Date.now(), ...(x.seed ? { seed: true } : {}) });
-        added++;
+          steps: (x.steps || []).map(String), notes: String(x.notes || ''), img: okImg(x.img), ...(typeof x.imgDoc === 'boolean' ? { imgDoc: x.imgDoc } : {}), src: String(x.src || ''), fav: !!x.fav, created: +x.created || Date.now(), ...(x.seed ? { seed: true } : {}) };
+        const gleiche = recipes.filter(r => r.id === neu.id || stamm(r.title) === stamm(neu.title));
+        const schon = gleiche.find(r => stamm(r.title) === stamm(neu.title) && inhalt(r) === inhalt(neu));
+        if (schon) { // gleiches Rezept: nur Fehlendes ergänzen
+          if (neu.fav) schon.fav = true;
+          if (!schon.img && neu.img) { schon.img = neu.img; if ('imgDoc' in neu) schon.imgDoc = neu.imgDoc; }
+          if (!schon.src && neu.src) schon.src = neu.src;
+          da++; return;
+        }
+        if (gleiche.length) {
+          const basis = neu.title.replace(/\s*\(\d+\)$/, ''); let n = 2;
+          while (recipes.some(r => r.title === basis + ' (' + n + ')')) n++;
+          neu.title = basis + ' (' + n + ')'; doppelt++;
+        }
+        if (byId(neu.id)) neu.id = uid();
+        recipes.push(neu); added++;
       });
       // Einkaufsliste aus dem Backup mit zurückholen
       (Array.isArray(d.shop) ? d.shop : []).forEach(s => {
         if (!s || !s.n || shop.some(x => x.id === s.id)) return;
         shop.push({ id: okId(s.id), ...okIng(s), done: !!s.done }); posten++;
       });
-      const msg = added + ' Rezepte importiert' + (da ? ', ' + da + ' schon vorhanden' : '') + (posten ? ', ' + posten + ' Einkaufsposten' : '');
-      log('import', msg); if (added) { saveR(); await checkScans(); } if (posten) saveS(); viewMore(); toast(msg);
+      const msg = added + ' Rezepte dazugekommen' + (da ? ', ' + da + ' schon vorhanden' : '') + (doppelt ? ', ' + doppelt + ' mit (2) zum Vergleichen' : '') + (posten ? ', ' + posten + ' Einkaufsposten' : '');
+      log('import', msg); if (added || da) { saveR(); await checkScans(); } if (posten) saveS(); viewMore(); toast(msg);
     } catch { log('import', 'Datei nicht lesbar'); e.target.value = ''; toast('Datei konnte nicht gelesen werden'); }
   };
 }

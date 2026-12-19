@@ -2,6 +2,11 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V1.9.5 – 19.12.2026
+Neu:
+- „Backup einlesen“ führt zusammen: gleiche Rezepte nur einmal, gleicher Name mit anderem Inhalt bekommt „(2)“, vorher automatische Sicherung im Speicher.
+- Eigene Bilder für Schoko-, Marmor-, Zitronen-, Rührkuchen, Tiramisu, Pfannkuchen und Bolognese.
+
 ## V1.9.4 – 18.12.2026
 Behoben:
 - Abfotografierte Rezeptzettel erscheinen nicht mehr als Gerichtbild; Liste und Rezept zeigen das passende Bild, der Zettel bleibt im Rezept unter „Originalzettel ansehen“. Gespeicherte Daten unverändert.

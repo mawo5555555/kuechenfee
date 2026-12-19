@@ -12,3 +12,10 @@ Fotos von Wikimedia Commons (zugeschnitten, verkleinert):
 - img/waffeln.jpg: File:Gaufre molle.jpg (Public domain), Wikimedia Commons
 - img/kekse.jpg: File:Weihnachten 2020 Weihnachtsplätzchen 22.jpg (CC BY-SA 4.0), Wikimedia Commons
 - img/lachsroulade.jpg: File:Lachsroulade 4813.JPG, Karl Gruber (CC BY-SA 4.0, zugeschnitten), Wikimedia Commons
+- img/schokokuchen.jpg: File:Chocolate Brownie Fudge Cake - Costa Coffee 2026-11-01.jpg, Andy Li (CC0, zugeschnitten), Wikimedia Commons
+- img/marmorkuchen.jpg: File:Marmorkuchen.jpg, Fotographen: Thomas Högner Maximilian H (Public domain, zugeschnitten), Wikimedia Commons
+- img/zitronenkuchen.jpg: File:(20240421) Zitronen Kranz 01.jpg, Roy Zuo (CC BY-SA 4.0, zugeschnitten), Wikimedia Commons
+- img/ruehrkuchen.jpg: File:Gugelhupf cake with Chestnuts.jpg, Roozitaa (CC BY-SA 4.0, zugeschnitten), Wikimedia Commons
+- img/tiramisu.jpg: File:Tiramisu in Turin.jpg, E4024 (CC BY-SA 4.0, zugeschnitten), Wikimedia Commons
+- img/pfannkuchen.jpg: File:Pfannkuchen mit Zucker.jpg, Jan Homann (Public domain, zugeschnitten), Wikimedia Commons
+- img/bolognese.jpg: File:Spaghetti Bolognese.jpg, No machine-readable author provided. Chi (Public domain, zugeschnitten), Wikimedia Commons
