@@ -2,6 +2,13 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V2.0.0 – 19.12.2026
+Neu:
+- Automatischer Abgleich zwischen zwei iPhones (Rezepte und Einkaufsliste), verschlüsselt, Einrichten per Link (Mehr → Link einfügen). Ohne Netz läuft alles weiter.
+- Haben beide dasselbe Rezept geändert, bleiben beide Fassungen.
+- „Zuletzt gelöscht“ unter Mehr zum Zurückholen.
+- Vor dem ersten Abgleich wird der eigene Stand gesichert.
+
 ## V1.9.5 – 19.12.2026
 Neu:
 - „Backup einlesen“ führt zusammen: gleiche Rezepte nur einmal, gleicher Name mit anderem Inhalt bekommt „(2)“, vorher automatische Sicherung im Speicher.

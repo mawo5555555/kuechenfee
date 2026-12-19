@@ -1,0 +1,10 @@
+name = "kuechenfee-sync"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kuechenfee-sync"
+database_id = "0effde63-63bb-434c-9047-84aab13872a7"
+
+# Geheimnis (nicht hier eintragen): npx wrangler secret put HAUS

@@ -201,7 +201,7 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '1.9.5';
+const VERSION = '2.0.0';
 const VERSION_DATE = '19.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -368,7 +368,7 @@ function seedList() {
   ];
 }
 let recipes = load(RKEY, null) || [], shop = load(SKEY, []);
-const saveR = () => store(RKEY, recipes), saveS = () => store(SKEY, shop);
+const saveR = () => { const ok = store(RKEY, recipes); syncBald(); return ok; }, saveS = () => { const ok = store(SKEY, shop); syncBald(); return ok; };
 const byId = id => recipes.find(r => r.id === id);
 
 /* Gleiche Zutaten zusammenrechnen, auch über g/kg und ml/l hinweg */
@@ -742,6 +742,7 @@ function render() {
   if (p === 'new') return viewEdit();
   if (p === 'cook' && byId(id)) return viewCook(id);
   if (p === 'get') return openShared(id);
+  if (p === 'haus' && hausKey(id)) return viewHaus(hausKey(id));
   if (p === 'calc') return viewCalc();
   if (p === 'import') return viewImport();
   if (p === 'shop') return viewShop();
@@ -855,7 +856,7 @@ function viewRecipe(id) {
   $('#print').onclick = () => print();
   $('#toShop').onclick = () => { r.ingredients.forEach(i => { const s = scaleAmt(i.a, i.u, f); addToShop({ a: s.a, u: s.u, n: i.n }); }); saveS(); nav('list'); toast('Zur Einkaufsliste hinzugefügt'); };
   $('#share').onclick = () => shareSheet(r, P);
-  $('#del').onclick = () => { if (confirm(`„${r.title}“ wirklich löschen?`)) { recipes = recipes.filter(x => x.id !== id); delete calcSel[id]; saveR(); ersetze('#/'); } };
+  $('#del').onclick = () => { if (confirm(`„${r.title}“ wirklich löschen?`)) { inKorb(r); gemerktWeg('r:' + id); recipes = recipes.filter(x => x.id !== id); delete calcSel[id]; saveR(); ersetze('#/'); } };
   bindTimerBtns(app, r.title);
 }
 const fmtP = p => String(Math.round(p * 10) / 10).replace('.', ',');
@@ -1235,11 +1236,11 @@ function viewShop() {
   app.querySelectorAll('[data-d]').forEach(c => c.onchange = () => { shop.find(s => s.id === c.dataset.d).done = c.checked; saveS(); viewShop(); });
   app.querySelectorAll('[data-s]').forEach(t => t.onclick = () => t.previousElementSibling.click());
   app.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
-    const i = shop.findIndex(s => s.id === b.dataset.x), [weg] = shop.splice(i, 1); saveS(); viewShop();
+    const i = shop.findIndex(s => s.id === b.dataset.x), [weg] = shop.splice(i, 1); gemerktWeg('e:' + weg.id); saveS(); viewShop();
     toast('Gelöscht: ' + weg.n, 'Rückgängig', () => { shop.splice(i, 0, weg); saveS(); if (curHash === '/shop') viewShop(); else nav(); });
   });
-  $('#cd')?.addEventListener('click', () => { shop = shop.filter(s => !s.done); saveS(); viewShop(); });
-  $('#ca')?.addEventListener('click', () => { if (confirm('Gesamte Einkaufsliste leeren?')) { shop = []; saveS(); viewShop(); } });
+  $('#cd')?.addEventListener('click', () => { shop.filter(s => s.done).forEach(s => gemerktWeg('e:' + s.id)); shop = shop.filter(s => !s.done); saveS(); viewShop(); });
+  $('#ca')?.addEventListener('click', () => { if (confirm('Gesamte Einkaufsliste leeren?')) { shop.forEach(s => gemerktWeg('e:' + s.id)); shop = []; saveS(); viewShop(); } });
   $('#sh')?.addEventListener('click', () => shareText('Einkaufsliste', 'Einkaufsliste:\n' + open.map(s => '- ' + ingText(s)).join('\n')));
 }
 
@@ -1259,7 +1260,8 @@ function viewHelp() {
     ${sec('🛒 7. Einkaufsliste', ['Im Rezept oder im Rechner <b>„Alles auf die Einkaufsliste“</b> (Rezept) bzw. <b>„Auf die Einkaufsliste“</b> (Rechner) tippen.', 'Unter <b>Einkauf</b> Artikel beim Einkaufen abhaken, einzeln löschen oder alles leeren.', 'Rezepte mit Quell-Link haben „In Bring! öffnen“ (Bring! liest die Seite selbst ein).'])}
     ${sec('📤 8. Rezepte teilen', ['Rezept öffnen, <b>Teilen</b> tippen.', 'Wählen: <b>Link</b> (der Empfänger tippt ihn, das Rezept erscheint in seiner Küchenfee), <b>Text</b> (Nachricht) oder <b>Datei</b>.', 'Der Empfänger prüft und tippt <b>Speichern</b>.'])}
     ${sec('💾 9. Sichern und Wiederherstellen', ['<b>Mehr → Backup speichern</b> und „In Dateien sichern“ wählen (am besten iCloud Drive). Alle 14 Tage erinnert die App daran.', 'Neues Gerät oder Rezepte von jemand anderem: <b>Mehr → Backup einlesen</b>, Datei wählen. Es wird <b>zusammengeführt</b>: nichts wird gelöscht; gleiche Namen mit anderem Inhalt bekommen ein „(2)“.', 'Zusätzlich hält die App automatisch eine zweite Kopie im Browser. Der Schlüssel für die Handschrift ist nicht im Backup und muss pro Gerät neu eingetragen werden.'])}
-    ${sec('🆕 10. Updates', ['Die App aktualisiert sich selbst, sobald Internet da ist. Beim nächsten Öffnen oder einmal schließen und neu starten.', 'Die Versionsnummer steht unter <b>Mehr</b>. Neuerungen stehen im Änderungsprotokoll.'])}
+    ${sec('🔄 10. Abgleich zwischen zwei iPhones', ['Den Abgleich-Link kopieren, in der Küchenfee <b>Mehr → Link einfügen</b> tippen.', 'Danach gleicht die App beim Öffnen und nach jedem Speichern selbst ab. Ohne Netz läuft alles weiter, der Rest folgt später.', 'Haben beide dasselbe Rezept geändert, bleiben beide Fassungen (eine mit „(2)“).', 'Gelöschtes verschwindet auf beiden Geräten und liegt unter <b>Mehr → Zuletzt gelöscht</b>.', 'Zweites Gerät: <b>Mehr → Link ans zweite iPhone</b>. Den Link nur an Leute im Haushalt schicken.'])}
+    ${sec('🆕 11. Updates', ['Die App aktualisiert sich selbst, sobald Internet da ist. Beim nächsten Öffnen oder einmal schließen und neu starten.', 'Die Versionsnummer steht unter <b>Mehr</b>. Neuerungen stehen im Änderungsprotokoll.'])}
     <div style="margin:14px 0"><a class="btn sec" href="#/more">← Zurück</a></div>`;
 }
 
@@ -1271,8 +1273,10 @@ function viewMore() {
     <div class="hint" style="margin:-8px 0 12px">Küchenfee Version ${VERSION} · ${VERSION_DATE}</div>
     <div class="opt"><h3>📖 Anleitung</h3><p>Schritt für Schritt: Rezepte sammeln, kochen, rechnen, teilen, sichern.</p><a class="btn sec" href="#/help">Anleitung öffnen</a></div>
     <div class="opt"><h3>🎲 Was koche ich heute?</h3><p>Die Küchenfee wählt ein Rezept aus deiner Sammlung.</p><button class="btn sec" id="rnd">Überrasch mich</button></div>
+    ${syncKarte()}
+    ${korbKarte()}
     <div class="opt"><h3>💾 Backup</h3>
-      <p>${recipes.length} Rezepte gespeichert (ca. ${kb} KB). Die Daten liegen nur auf diesem Gerät – sichere sie ab und zu, besonders bevor du ein neues Gerät nutzt. „Backup einlesen“ führt die Rezepte mit den vorhandenen zusammen, nichts wird überschrieben.</p>
+      <p>${recipes.length} Rezepte gespeichert (ca. ${kb} KB). Die Daten liegen auf diesem Gerät (mit Abgleich zusätzlich verschlüsselt in der Cloud) – sichere sie trotzdem ab und zu. „Backup einlesen“ führt die Rezepte mit den vorhandenen zusammen, nichts wird überschrieben.</p>
       <div class="row"><button class="btn" id="ex">⬇ Backup speichern</button><button class="btn sec" id="im">⬆ Backup einlesen</button></div>
       <input type="file" id="imf" accept="application/json,.json" style="display:none">
       <div class="hint">${lastBackup() ? 'Letztes Backup: ' + new Date(lastBackup()).toLocaleDateString('de-DE') : 'Noch kein Backup angelegt.'} · Beim Speichern „In Dateien sichern“ wählen, am besten in iCloud Drive. Zusätzlich hält die App automatisch eine zweite Kopie im Browser (<span id="pst">…</span>).</div></div>
@@ -1281,6 +1285,7 @@ function viewMore() {
   const lb = () => { const l = load(LOGKEY, []); $('#lbox').innerHTML = l.length ? l.slice().reverse().map(x => `<div>${new Date(x.t).toLocaleString('de-DE')} · v${x.v} · ${x.typ}: ${esc(x.text)}</div>`).join('') : 'Noch leer.'; };
   lb(); $('#lkop').onclick = async () => { try { await navigator.clipboard.writeText(load(LOGKEY, []).map(x => x.t + ' v' + x.v + ' ' + x.typ + ': ' + x.text).join('\n')); toast('Logbuch kopiert'); } catch { toast('Kopieren nicht möglich'); } };
   $('#lleer').onclick = () => { localStorage.removeItem(LOGKEY); log('logbuch', 'geleert'); lb(); };
+  syncKarteAn();
   $('#rnd').onclick = () => { if (recipes.length) go('#/r/' + recipes[Math.floor(Math.random() * recipes.length)].id); };
   $('#ex').onclick = async () => { if (await doBackup()) viewMore(); };
   (async () => { let p = false; try { p = await navigator.storage?.persisted?.(); } catch {} const e = $('#pst'); if (e) e.textContent = p ? 'Speicher dauerhaft gesichert' : 'Tipp: App zum Home-Bildschirm hinzufügen schützt vor automatischem Löschen'; })();
@@ -1331,6 +1336,237 @@ function viewMore() {
   };
 }
 
+/* ================= Automatischer Abgleich (V2.0) =================
+   Das Gerät bleibt der Hauptspeicher (localStorage + IndexedDB). Die Cloud ist nur der Abgleich:
+   jeder Eintrag wird hier verschlüsselt, der Dienst kennt den Schlüssel nicht.
+   Zusammengeführt wird im Dreiwege-Verfahren: letzter gemeinsamer Stand / dieses Gerät / Cloud. */
+const AKEY = 'kuechenfee.sync', PKEY = 'kuechenfee.papierkorb';
+const SYNC_URL = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('kuechenfee.syncurl')) || 'https://kuechenfee-sync.mawo555.workers.dev';
+let ab = load(AKEY, null), korb = load(PKEY, []), syncLauf = null, syncNochmal = false, syncTimer = 0, syncFehler = '';
+const saveAb = () => { if (ab) store(AKEY, ab); };
+const hash = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+const zutat = i => [i.a ?? null, i.u || '', i.n || ''];
+/* Inhalt ohne Favorit (der wird getrennt zusammengeführt) */
+const rHash = r => hash(JSON.stringify([r.title, r.cat, r.portions, r.time, (r.ingredients || []).map(zutat), r.steps, r.notes || '', r.img || '', r.src || '']));
+const eHash = s => hash(JSON.stringify([zutat(s), !!s.done]));
+const gleich = r => JSON.stringify([String(r.title).toLowerCase().replace(/\s*\(\d+\)$/, '').replace(/[^\p{L}\p{N}]+/gu, ''), (r.ingredients || []).map(ingText), r.steps, r.notes || '', r.portions]).toLowerCase().replace(/\s+/g, ' ');
+
+function inKorb(r) { korb = [{ ...r, weg: Date.now() }, ...korb.filter(x => x.id !== r.id)].slice(0, 30); store(PKEY, korb); }
+/* Gelöscht wird in der Cloud nur, was hier ausdrücklich gelöscht wurde – nie, weil es lokal "fehlt". */
+function gemerktWeg(k) { if (ab) { ab.weg[k] = 1; saveAb(); } }
+
+const b64 = u => btoa(Array.from(u, c => String.fromCharCode(c)).join(''));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const sha256 = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+async function zugang(key) {
+  const token = b64(await sha256('kf-auth:' + key)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const aes = await crypto.subtle.importKey('raw', await sha256('kf-enc:' + key), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  return { token, aes };
+}
+async function zu(aes, k, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(k) }, aes, new TextEncoder().encode(JSON.stringify(obj))));
+  return b64(iv) + '.' + b64(c);
+}
+async function auf(aes, k, d) {
+  const [iv, c] = d.split('.');
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv), additionalData: new TextEncoder().encode(k) }, aes, unb64(c))));
+}
+async function api(z, pfad, body) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(SYNC_URL + pfad, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { Authorization: 'Bearer ' + z.token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, signal: ctl.signal, cache: 'no-store' });
+    if (r.status === 401) throw new Error('Link ungültig');
+    if (!r.ok) throw new Error('Dienst antwortet ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+const beimTippen = () => /^\/(edit|new)/.test(curHash || '') || !!document.querySelector('.sheet-bg');
+
+/* Ein Durchgang: holen, zusammenführen, hochladen. false = nochmal nötig */
+async function syncDurchgang(z) {
+  const stand = ab;
+  // fehlt lokal etwas, das nicht gelöscht wurde (z. B. Speicher geleert)? Dann alles neu holen statt löschen.
+  const da = new Set([...recipes.map(r => 'r:' + r.id), ...shop.map(s => 'e:' + s.id)]);
+  for (const k in ab.base) if (!da.has(k) && !ab.weg[k] && !ab.base[k].del) { delete ab.base[k]; ab.seit = 0; }
+  const fern = new Map(); let seit = ab.seit, mehr = true;
+  while (mehr) {
+    const a = await api(z, '/v1/sync?seit=' + seit);
+    for (const x of a.items) {
+      if (ab.base[x.k]?.s === x.seq) continue; // eigener Stand
+      let o = null;
+      try { o = x.d ? await auf(z.aes, x.k, x.d) : null; } catch { log('abgleich', 'Eintrag nicht lesbar: ' + x.k); continue; }
+      fern.set(x.k, { s: x.seq, del: !!x.del, o });
+    }
+    seit = a.seq; mehr = a.mehr;
+  }
+  if (ab !== stand) return true; // inzwischen ausgeschaltet
+  if (fern.size && beimTippen()) return null; // nicht unter den Fingern ändern, nächstes Mal
+
+  /* --- ab hier ohne Unterbrechung zusammenführen --- */
+  let geaendert = false, kopien = 0;
+  const arten = [['r', () => recipes, rHash], ['e', () => shop, eHash]];
+  for (const [art, liste, h] of arten) {
+    for (const [k, f] of fern) {
+      if (k[0] !== art) continue;
+      const id = k.slice(2), b = ab.base[k], i = liste().findIndex(x => x.id === id), l = liste()[i];
+      if (f.del) {
+        if (l && b && !b.del && h(l) === b.h) { if (art === 'r') inKorb(l); liste().splice(i, 1); geaendert = true; delete ab.weg[k]; ab.base[k] = { s: f.s, del: 1 }; }
+        else if (l) ab.base[k] = { s: f.s, h: '' }; // hier geändert oder neu: bleibt und wird wieder hochgeladen
+        else { delete ab.weg[k]; ab.base[k] = { s: f.s, del: 1 }; }
+        continue;
+      }
+      if (!f.o || !f.o.title && art === 'r') continue;
+      const neu = { ...f.o, id };
+      if (!l) {
+        if (ab.weg[k] && b && h(neu) === b.h) { ab.base[k] = { ...b, s: f.s }; continue; } // hier gelöscht, dort unverändert
+        delete ab.weg[k]; liste().push(neu); geaendert = true;
+      } else {
+        const lh = h(l), nh = h(neu);
+        const fav = art === 'r' ? (b && !!l.fav !== !!b.f ? l.fav : b ? neu.fav : l.fav || neu.fav) : undefined;
+        if (lh !== nh) {
+          const hierNeu = !b || lh !== b.h, dortNeu = !b || nh !== b.h;
+          if (hierNeu && dortNeu && art === 'r') { // beide geändert: beide behalten
+            const basis = l.title.replace(/\s*\(\d+\)$/, ''); let n = 2;
+            while (recipes.some(r => r.title === basis + ' (' + n + ')')) n++;
+            recipes.push({ ...JSON.parse(JSON.stringify(l)), id: uid(), title: basis + ' (' + n + ')' }); kopien++;
+          }
+          if (dortNeu && !(art === 'e' && b && hierNeu)) { for (const key of Object.keys(l)) delete l[key]; Object.assign(l, neu); geaendert = true; }
+        }
+        if (art === 'r' && !!l.fav !== !!fav) { l.fav = fav; geaendert = true; }
+      }
+      ab.base[k] = { s: f.s, h: h(neu), ...(art === 'r' ? { f: !!neu.fav } : {}) };
+    }
+  }
+  // gleiches Rezept doppelt (z. B. Startrezepte auf beiden Geräten): das noch nicht hochgeladene entfällt
+  const bekannt = new Map(recipes.filter(r => ab.base['r:' + r.id]).map(r => [gleich(r), r]));
+  recipes = recipes.filter(r => {
+    if (ab.base['r:' + r.id]) return true;
+    const o = bekannt.get(gleich(r));
+    if (!o || (o.img && r.img && o.img !== r.img)) { bekannt.set(gleich(r), r); return true; } // zwei verschiedene Fotos: beide behalten
+    if (r.fav) o.fav = true;
+    if (!o.img && r.img) { o.img = r.img; o.imgDoc = r.imgDoc; }
+    if (!o.src && r.src) o.src = r.src;
+    geaendert = true; return false;
+  });
+  ab.seit = seit;
+  if (geaendert) { store(RKEY, recipes); store(SKEY, shop); checkScans().then(syncZeigen); }
+  saveAb();
+  if (kopien) toast(kopien + ' Rezept auf beiden Geräten geändert – beide behalten');
+  log('abgleich', fern.size + ' geholt' + (kopien ? ', ' + kopien + ' Konflikt(e)' : ''));
+
+  /* --- hochladen --- */
+  const hoch = [];
+  for (const [art, liste, h] of arten) for (const x of liste()) {
+    const k = art + ':' + x.id, b = ab.base[k];
+    if (b && !b.del && b.h === h(x) && (art === 'e' || !!x.fav === !!b.f)) continue;
+    hoch.push({ k, obj: JSON.parse(JSON.stringify(x)), base: b ? b.s : 0, merk: { h: h(x), ...(art === 'r' ? { f: !!x.fav } : {}) } });
+  }
+  const jetzt = new Set([...recipes.map(r => 'r:' + r.id), ...shop.map(s => 'e:' + s.id)]);
+  for (const k in ab.weg) {
+    const b = ab.base[k];
+    if (jetzt.has(k) || !b || b.del) { delete ab.weg[k]; continue; }
+    hoch.push({ k, del: true, base: b.s, merk: { del: 1 } });
+  }
+  let ok = true, paket = [], groesse = 0;
+  const senden = async () => {
+    if (!paket.length) return;
+    const a = await api(z, '/v1/sync', { items: paket.map(p => ({ k: p.k, base: p.base, del: !!p.del, d: p.d })) });
+    for (const y of a.ok) { const p = paket.find(p => p.k === y.k); ab.base[y.k] = { s: y.seq, ...p.merk }; if (p.del) delete ab.weg[y.k]; }
+    if (a.konflikt.length) { ok = false; ab.seit = 0; } // anderes Gerät war schneller: neu holen
+    paket = []; groesse = 0; saveAb();
+  };
+  for (const p of hoch) {
+    p.d = p.del ? '' : await zu(z.aes, p.k, p.obj); delete p.obj;
+    if (p.d.length > 1800000) { log('abgleich', 'Zu groß für den Abgleich: ' + p.k); toast('Ein Rezeptfoto ist zu groß für den Abgleich'); continue; }
+    if (paket.length >= 20 || groesse + p.d.length > 1500000) await senden();
+    paket.push(p); groesse += p.d.length;
+  }
+  await senden();
+  return ok;
+}
+function syncZeigen() {
+  if (beimTippen() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || /^\/(cook|import|calc|help|more)/.test(curHash || '')) return;
+  const y = scrollY; render(); app.classList.remove('neu'); scrollTo(0, y);
+}
+function sync() {
+  if (!ab) return Promise.resolve();
+  if (syncLauf) { syncNochmal = true; return syncLauf; }
+  return syncLauf = (async () => {
+    try {
+      if (!navigator.onLine) throw new Error('offline');
+      const z = await zugang(ab.key);
+      let fertig = false;
+      for (let n = 0; n < 4 && ab && !fertig; n++) { syncNochmal = false; const r = await syncDurchgang(z); if (r === null) break; fertig = r && !syncNochmal; }
+      if (ab && fertig) { ab.zuletzt = Date.now(); syncFehler = ''; saveAb(); }
+    } catch (e) {
+      syncFehler = e.message === 'offline' || e.name === 'AbortError' || e.name === 'TypeError' ? 'kein Netz' : e.message;
+      log('abgleich', 'nicht möglich: ' + syncFehler);
+    } finally { syncLauf = null; syncStatus(); }
+  })();
+}
+function syncBald() { if (!ab) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1200); }
+function syncText() {
+  const t = ab?.zuletzt ? new Date(ab.zuletzt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'noch nie';
+  return 'Abgleich: zuletzt ' + t + (syncFehler ? ' · gerade nicht möglich (' + syncFehler + '), deine Rezepte sind hier gespeichert' : '');
+}
+function syncStatus() { const e = $('#ab-status'); if (e) e.textContent = syncText(); }
+
+const hausKey = s => /(?:#\/haus\/|^\s*)([A-Za-z0-9_-]{43})\s*$/m.exec(String(s || ''))?.[1] || '';
+const hausLink = () => appUrl() + '#/haus/' + ab.key;
+async function syncAn(key) {
+  if (!key) { toast('Das ist kein Abgleich-Link'); return; }
+  if (ab?.key === key) { toast('Abgleich ist schon eingerichtet'); return sync(); }
+  try { await api(await zugang(key), '/v1/sync?seit=999999999'); }
+  catch (e) { log('abgleich', 'Einrichten fehlgeschlagen: ' + e.message); toast(e.message === 'Link ungültig' ? 'Dieser Link ist ungültig' : 'Kein Netz – bitte nochmal versuchen'); return; }
+  // Sicherung des eigenen Stands, bevor zum ersten Mal zusammengeführt wird
+  await idbSet('kuechenfee.vorabgleich', { am: Date.now(), recipes: JSON.parse(JSON.stringify(recipes)), shop: JSON.parse(JSON.stringify(shop)) });
+  ab = { key, seit: 0, base: {}, weg: {}, zuletzt: 0 }; saveAb(); log('abgleich', 'eingerichtet');
+  await sync();
+  toast(syncFehler ? 'Eingerichtet – Abgleich folgt, sobald Netz da ist' : 'Abgleich eingerichtet ✨');
+  if (curHash === '/more') viewMore();
+}
+/* Link im Browser geöffnet: die App vom Home-Bildschirm hat einen eigenen Speicher, darum Link kopieren */
+function viewHaus(key) {
+  nav('more');
+  history.replaceState(history.state, '', '#/more'); curHash = '/more';
+  const link = appUrl() + '#/haus/' + key, alsApp = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  app.innerHTML = `<h1>Abgleich einrichten</h1>
+    <div class="opt"><h3>📱 Küchenfee liegt auf dem Home-Bildschirm?</h3><p>Dann hier den Link kopieren, die App vom Home-Bildschirm öffnen und dort <b>Mehr → Link einfügen</b> tippen.</p><button class="btn" id="hk">Link kopieren</button></div>
+    <div class="opt"><h3>${alsApp ? '✨ In dieser App' : '🌐 Nur hier im Browser'}</h3><p>Wenn du die Küchenfee genau hier benutzt:</p><button class="btn sec" id="ha">Hier einrichten</button></div>`;
+  $('#hk').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Kopiert – jetzt die Küchenfee-App öffnen'); } catch { prompt('Link kopieren:', link); } };
+  $('#ha').onclick = async () => { await syncAn(key); ersetze('#/more'); };
+}
+function syncKarte() {
+  return ab ? `<div class="opt"><h3>🔄 Automatischer Abgleich</h3><p>Beide Geräte gleichen Rezepte und Einkaufsliste selbst ab. Auf diesem Gerät bleibt alles gespeichert, auch ohne Netz.</p>
+      <div class="hint" id="ab-status" style="margin:0 0 10px">${esc(syncText())}</div>
+      <div class="row"><button class="btn sm" id="ab-jetzt">Jetzt abgleichen</button><button class="btn sec sm" id="ab-teilen">📤 Link ans zweite iPhone</button><button class="btn ghost sm" id="ab-aus">Ausschalten</button></div></div>`
+    : `<div class="opt"><h3>🔄 Automatischer Abgleich</h3><p>Mit dem Abgleich-Link haben beide iPhones denselben Stand. Link kopieren, dann hier einfügen.</p>
+      <div class="row"><button class="btn" id="ab-ein">📋 Link einfügen</button></div></div>`;
+}
+function syncKarteAn() {
+  $('#ab-ein')?.addEventListener('click', async () => {
+    let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
+    if (!hausKey(t)) t = prompt('Abgleich-Link hier einfügen:') || '';
+    if (t) await syncAn(hausKey(t));
+  });
+  $('#ab-jetzt')?.addEventListener('click', async () => { await sync(); if (!syncFehler) toast('Abgeglichen ✨'); });
+  $('#ab-teilen')?.addEventListener('click', () => shareText('Küchenfee-Abgleich', 'Küchenfee-Abgleich: Link kopieren, in der Küchenfee auf Mehr → „Link einfügen“ tippen.\n' + hausLink()));
+  $('#ab-aus')?.addEventListener('click', () => { if (confirm('Abgleich auf diesem Gerät ausschalten? Die Rezepte bleiben hier.')) { ab = null; localStorage.removeItem(AKEY); idbSet(AKEY, null); idbSet(AKEY + '.vorn', false); log('abgleich', 'ausgeschaltet'); viewMore(); } });
+  $('#ab-korb')?.addEventListener('click', e => {
+    const id = e.target.closest('[data-z]')?.dataset.z; if (!id) return;
+    const r = korb.find(x => x.id === id); if (!r) return;
+    korb = korb.filter(x => x.id !== id); store(PKEY, korb);
+    if (!byId(id)) { const { weg, ...rest } = r; recipes.push(rest); if (ab) delete ab.weg['r:' + id]; saveAb(); saveR(); }
+    toast('Zurückgeholt: ' + r.title); viewMore();
+  });
+}
+const korbKarte = () => korb.length ? `<div class="opt"><h3>♻️ Zuletzt gelöscht</h3><details class="how"><summary>${korb.length} Rezept(e) anzeigen</summary><div id="ab-korb">${korb.map(r => `<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span class="grow">${esc(r.title)}</span><button class="btn sec sm" data-z="${esc(r.id)}">Zurückholen</button></div>`).join('')}</div></details></div>` : '';
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+window.addEventListener('online', () => sync());
+setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 60000);
+
 /* ================= Start ================= */
 (async function boot() {
   try { navigator.storage?.persist?.(); } catch {}
@@ -1349,10 +1585,12 @@ function viewMore() {
     } else if (!raw || load(RKEY, null) === null) { recipes = seed(); saveR(); }
   } else { idbSet(RKEY, recipes); idbSet(SKEY, shop); }
   await checkScans();
+  if (ab === null) ab = await idbGet(AKEY) || null;
   render(); if (timers.length) drawTimers();
+  sync();
 })();
 /* Zweites Fenster offen: Änderungen übernehmen statt später zu überschreiben */
-window.addEventListener('storage', e => { if (e.key === RKEY) { recipes = load(RKEY, recipes); checkScans(); } if (e.key === SKEY) shop = load(SKEY, shop); });
+window.addEventListener('storage', e => { if (e.key === AKEY) ab = load(AKEY, null); if (e.key === RKEY) { recipes = load(RKEY, recipes); checkScans(); } if (e.key === SKEY) shop = load(SKEY, shop); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hatte = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatte) toast('Neue Version bereit', 'Neu laden', () => location.reload()); });
