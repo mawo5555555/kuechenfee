@@ -2,6 +2,10 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V2.0.1 – 20.12.2026
+Behoben:
+- Haben beide Geräte dasselbe Rezept nur bei Zeit, Kategorie oder Quelle geändert, ging eine Fassung beim Abgleich verloren. Jetzt bleiben wirklich beide.
+
 ## V2.0.0 – 19.12.2026
 Neu:
 - Automatischer Abgleich zwischen zwei iPhones (Rezepte und Einkaufsliste), verschlüsselt, Einrichten per Link (Mehr → Link einfügen). Ohne Netz läuft alles weiter.

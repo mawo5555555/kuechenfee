@@ -201,8 +201,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '2.0.0';
-const VERSION_DATE = '19.12.2026';
+const VERSION = '2.0.1';
+const VERSION_DATE = '20.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
@@ -1430,7 +1430,7 @@ async function syncDurchgang(z) {
           if (hierNeu && dortNeu && art === 'r') { // beide geändert: beide behalten
             const basis = l.title.replace(/\s*\(\d+\)$/, ''); let n = 2;
             while (recipes.some(r => r.title === basis + ' (' + n + ')')) n++;
-            recipes.push({ ...JSON.parse(JSON.stringify(l)), id: uid(), title: basis + ' (' + n + ')' }); kopien++;
+            recipes.push({ ...JSON.parse(JSON.stringify(l)), id: uid(), title: basis + ' (' + n + ')', kopie: true }); kopien++; geaendert = true;
           }
           if (dortNeu && !(art === 'e' && b && hierNeu)) { for (const key of Object.keys(l)) delete l[key]; Object.assign(l, neu); geaendert = true; }
         }
@@ -1442,7 +1442,7 @@ async function syncDurchgang(z) {
   // gleiches Rezept doppelt (z. B. Startrezepte auf beiden Geräten): das noch nicht hochgeladene entfällt
   const bekannt = new Map(recipes.filter(r => ab.base['r:' + r.id]).map(r => [gleich(r), r]));
   recipes = recipes.filter(r => {
-    if (ab.base['r:' + r.id]) return true;
+    if (ab.base['r:' + r.id] || r.kopie) return true; // Konfliktfassung nie als Doppel wegwerfen
     const o = bekannt.get(gleich(r));
     if (!o || (o.img && r.img && o.img !== r.img)) { bekannt.set(gleich(r), r); return true; } // zwei verschiedene Fotos: beide behalten
     if (r.fav) o.fav = true;
