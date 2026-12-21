@@ -201,8 +201,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '2.0.1';
-const VERSION_DATE = '20.12.2026';
+const VERSION = '2.0.2';
+const VERSION_DATE = '21.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
@@ -1145,7 +1145,7 @@ function viewEdit(id) {
     <div class="hint" style="margin:-4px 0 6px">Kategorie bestimmt das Standardbild und den Filter in der Liste. Portionen = für wie viele Personen die Mengen gelten (Basis für den Rechner). Minuten = gesamte Zeit.</div>
     <label>Foto</label><div class="hint" style="margin:2px 0 4px">Optional. Ohne eigenes Foto zeigt die Küchenfee das Bild der Kategorie.</div>
     <div class="row"><input type="file" id="f" accept="image/*" style="display:none"><button class="btn sec sm" id="fb">📷 Foto wählen</button><button class="btn ghost sm" id="fx" ${img ? '' : 'hidden'}>Entfernen</button></div>
-    <img class="preview" id="pv" ${img ? `src="${img}"` : 'hidden'} alt="">
+    <img class="preview" id="pv" ${img ? `src="${esc(img)}"` : 'hidden'} alt="">
     <label>Zutaten (eine pro Zeile)</label><div class="hint" style="margin:2px 0 4px">Menge und Einheit zuerst, dann der Name: „250 g Mehl“, „2 EL Öl“, „1 Prise Salz“, „½ Bund Petersilie“. Nur so kann die Küchenfee Mengen umrechnen.</div>
     <textarea id="i" style="min-height:150px" placeholder="500 g Mehl&#10;2 EL Öl&#10;1 Prise Salz">${esc((base?.ingredients || []).map(ingText).join('\n'))}</textarea>
     <label>Zubereitung (ein Schritt pro Zeile)</label><div class="hint" style="margin:2px 0 4px">Jede Zeile wird im Kochmodus eine eigene Seite. Zeitangaben wie „20 Minuten“ bekommen dort automatisch einen Timer.</div>
@@ -1341,6 +1341,7 @@ function viewMore() {
    jeder Eintrag wird hier verschlüsselt, der Dienst kennt den Schlüssel nicht.
    Zusammengeführt wird im Dreiwege-Verfahren: letzter gemeinsamer Stand / dieses Gerät / Cloud. */
 const AKEY = 'kuechenfee.sync', PKEY = 'kuechenfee.papierkorb';
+const zuGross = new Set(); // Hinweis „Foto zu groß“ nur einmal je Rezept
 const SYNC_URL = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('kuechenfee.syncurl')) || 'https://kuechenfee-sync.mawo555.workers.dev';
 let ab = load(AKEY, null), korb = load(PKEY, []), syncLauf = null, syncNochmal = false, syncTimer = 0, syncFehler = '';
 const saveAb = () => { if (ab) store(AKEY, ab); };
@@ -1419,6 +1420,7 @@ async function syncDurchgang(z) {
       }
       if (!f.o || !f.o.title && art === 'r') continue;
       const neu = { ...f.o, id };
+      if (neu.img && !/^data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+$/.test(neu.img)) neu.img = ''; // nur echte Fotos übernehmen
       if (!l) {
         if (ab.weg[k] && b && h(neu) === b.h) { ab.base[k] = { ...b, s: f.s }; continue; } // hier gelöscht, dort unverändert
         delete ab.weg[k]; liste().push(neu); geaendert = true;
@@ -1479,7 +1481,7 @@ async function syncDurchgang(z) {
   };
   for (const p of hoch) {
     p.d = p.del ? '' : await zu(z.aes, p.k, p.obj); delete p.obj;
-    if (p.d.length > 1800000) { log('abgleich', 'Zu groß für den Abgleich: ' + p.k); toast('Ein Rezeptfoto ist zu groß für den Abgleich'); continue; }
+    if (p.d.length > 1800000) { log('abgleich', 'Zu groß für den Abgleich: ' + p.k); if (!zuGross.has(p.k)) { zuGross.add(p.k); toast('Ein Rezeptfoto ist zu groß für den Abgleich'); } continue; }
     if (paket.length >= 20 || groesse + p.d.length > 1500000) await senden();
     paket.push(p); groesse += p.d.length;
   }
@@ -1585,7 +1587,7 @@ setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 60000
     } else if (!raw || load(RKEY, null) === null) { recipes = seed(); saveR(); }
   } else { idbSet(RKEY, recipes); idbSet(SKEY, shop); }
   await checkScans();
-  if (ab === null) ab = await idbGet(AKEY) || null;
+  if (ab === null || await idbGet(AKEY + '.vorn') === true) ab = await idbGet(AKEY) || ab; // voller Speicher: neuere Kopie des Abgleich-Stands gilt
   render(); if (timers.length) drawTimers();
   sync();
 })();

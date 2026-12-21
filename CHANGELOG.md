@@ -2,6 +2,12 @@
 
 Bei jedem Update: `VERSION` + `VERSION_DATE` in index.html, Cache-Name in sw.js und diese Datei anpassen.
 
+## V2.0.2 – 21.12.2026
+Behoben:
+- War der Speicher voll, wurde nach dem Neustart ein alter Stand des Abgleichs verwendet.
+- Der Hinweis „Rezeptfoto zu groß“ kommt nur noch einmal statt bei jedem Abgleich.
+- Vom anderen Gerät werden nur noch echte Fotos übernommen.
+
 ## V2.0.1 – 20.12.2026
 Behoben:
 - Haben beide Geräte dasselbe Rezept nur bei Zeit, Kategorie oder Quelle geändert, ging eine Fassung beim Abgleich verloren. Jetzt bleiben wirklich beide.
