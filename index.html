@@ -201,8 +201,8 @@ input[type=checkbox]{min-width:24px;min-height:24px}label:has(input[type=checkbo
 
 <script>
 'use strict';
-const VERSION = '2.0.2';
-const VERSION_DATE = '21.12.2026';
+const VERSION = '2.0.3';
+const VERSION_DATE = '22.12.2026';
 /* ================= Helfer ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const how = (t, items) => `<details class="how"><summary>ⓘ ${t}</summary><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></details>`;
@@ -1352,7 +1352,10 @@ const rHash = r => hash(JSON.stringify([r.title, r.cat, r.portions, r.time, (r.i
 const eHash = s => hash(JSON.stringify([zutat(s), !!s.done]));
 const gleich = r => JSON.stringify([String(r.title).toLowerCase().replace(/\s*\(\d+\)$/, '').replace(/[^\p{L}\p{N}]+/gu, ''), (r.ingredients || []).map(ingText), r.steps, r.notes || '', r.portions]).toLowerCase().replace(/\s+/g, ' ');
 
-function inKorb(r) { korb = [{ ...r, weg: Date.now() }, ...korb.filter(x => x.id !== r.id)].slice(0, 30); store(PKEY, korb); }
+function inKorb(r) { // Fotos nur bei den 3 neuesten Einträgen behalten – sonst läuft der Gerätespeicher voll
+  korb = [{ ...r, weg: Date.now() }, ...korb.filter(x => x.id !== r.id)].slice(0, 30).map((x, i) => i < 3 || !x.img ? x : { ...x, img: '' });
+  if (store(PKEY, korb) === false) { korb = korb.map(x => ({ ...x, img: '' })); store(PKEY, korb); }
+}
 /* Gelöscht wird in der Cloud nur, was hier ausdrücklich gelöscht wurde – nie, weil es lokal "fehlt". */
 function gemerktWeg(k) { if (ab) { ab.weg[k] = 1; saveAb(); } }
 
@@ -1428,7 +1431,7 @@ async function syncDurchgang(z) {
         const lh = h(l), nh = h(neu);
         const fav = art === 'r' ? (b && !!l.fav !== !!b.f ? l.fav : b ? neu.fav : l.fav || neu.fav) : undefined;
         if (lh !== nh) {
-          const hierNeu = !b || lh !== b.h, dortNeu = !b || nh !== b.h;
+          const hierNeu = !b || lh !== b.h, dortNeu = (!b || nh !== b.h) && ab.pend?.[k] !== nh; // dort = eigener früherer Upload, kein Fremdstand
           if (hierNeu && dortNeu && art === 'r') { // beide geändert: beide behalten
             const basis = l.title.replace(/\s*\(\d+\)$/, ''); let n = 2;
             while (recipes.some(r => r.title === basis + ' (' + n + ')')) n++;
@@ -1438,6 +1441,7 @@ async function syncDurchgang(z) {
         }
         if (art === 'r' && !!l.fav !== !!fav) { l.fav = fav; geaendert = true; }
       }
+      if (ab.pend) delete ab.pend[k];
       ab.base[k] = { s: f.s, h: h(neu), ...(art === 'r' ? { f: !!neu.fav } : {}) };
     }
   }
@@ -1474,8 +1478,9 @@ async function syncDurchgang(z) {
   let ok = true, paket = [], groesse = 0;
   const senden = async () => {
     if (!paket.length) return;
+    ab.pend = ab.pend || {}; for (const p of paket) if (!p.del) ab.pend[p.k] = p.merk.h; saveAb(); // merken, was unterwegs ist (Abbruch nach Schreiben)
     const a = await api(z, '/v1/sync', { items: paket.map(p => ({ k: p.k, base: p.base, del: !!p.del, d: p.d })) });
-    for (const y of a.ok) { const p = paket.find(p => p.k === y.k); ab.base[y.k] = { s: y.seq, ...p.merk }; if (p.del) delete ab.weg[y.k]; }
+    for (const y of a.ok) { const p = paket.find(p => p.k === y.k); ab.base[y.k] = { s: y.seq, ...p.merk }; if (ab.pend) delete ab.pend[y.k]; if (p.del) delete ab.weg[y.k]; }
     if (a.konflikt.length) { ok = false; ab.seit = 0; } // anderes Gerät war schneller: neu holen
     paket = []; groesse = 0; saveAb();
   };
@@ -1524,7 +1529,17 @@ async function syncAn(key) {
   catch (e) { log('abgleich', 'Einrichten fehlgeschlagen: ' + e.message); toast(e.message === 'Link ungültig' ? 'Dieser Link ist ungültig' : 'Kein Netz – bitte nochmal versuchen'); return; }
   // Sicherung des eigenen Stands, bevor zum ersten Mal zusammengeführt wird
   await idbSet('kuechenfee.vorabgleich', { am: Date.now(), recipes: JSON.parse(JSON.stringify(recipes)), shop: JSON.parse(JSON.stringify(shop)) });
-  ab = { key, seit: 0, base: {}, weg: {}, zuletzt: 0 }; saveAb(); log('abgleich', 'eingerichtet');
+  ab = { key, seit: 0, base: {}, weg: {}, zuletzt: 0 };
+  try { // gleicher Abgleich wie vorher: hier Gelöschtes bleibt gelöscht (nicht stillschweigend wiederbeleben)
+    const v = JSON.parse(localStorage.getItem('kuechenfee.abvorher') || 'null');
+    if (v && v.key === key && v.base) {
+      const da = new Set([...recipes.map(r => 'r:' + r.id), ...shop.map(s => 'e:' + s.id)]); let n = 0;
+      for (const k in v.base) { ab.base[k] = v.base[k]; if (!da.has(k) && !v.base[k].del) { ab.weg[k] = 1; n++; } }
+      if (n) log('abgleich', n + ' zwischenzeitlich gelöschte Einträge bleiben gelöscht');
+    }
+    localStorage.removeItem('kuechenfee.abvorher');
+  } catch (e) {}
+  saveAb(); log('abgleich', 'eingerichtet');
   await sync();
   toast(syncFehler ? 'Eingerichtet – Abgleich folgt, sobald Netz da ist' : 'Abgleich eingerichtet ✨');
   if (curHash === '/more') viewMore();
@@ -1555,7 +1570,7 @@ function syncKarteAn() {
   });
   $('#ab-jetzt')?.addEventListener('click', async () => { await sync(); if (!syncFehler) toast('Abgeglichen ✨'); });
   $('#ab-teilen')?.addEventListener('click', () => shareText('Küchenfee-Abgleich', 'Küchenfee-Abgleich: Link kopieren, in der Küchenfee auf Mehr → „Link einfügen“ tippen.\n' + hausLink()));
-  $('#ab-aus')?.addEventListener('click', () => { if (confirm('Abgleich auf diesem Gerät ausschalten? Die Rezepte bleiben hier.')) { ab = null; localStorage.removeItem(AKEY); idbSet(AKEY, null); idbSet(AKEY + '.vorn', false); log('abgleich', 'ausgeschaltet'); viewMore(); } });
+  $('#ab-aus')?.addEventListener('click', () => { if (confirm('Abgleich auf diesem Gerät ausschalten? Die Rezepte bleiben hier.')) { try { localStorage.setItem('kuechenfee.abvorher', JSON.stringify({ key: ab.key, base: ab.base })); } catch (e) {} ab = null; localStorage.removeItem(AKEY); idbSet(AKEY, null); idbSet(AKEY + '.vorn', false); log('abgleich', 'ausgeschaltet'); viewMore(); } });
   $('#ab-korb')?.addEventListener('click', e => {
     const id = e.target.closest('[data-z]')?.dataset.z; if (!id) return;
     const r = korb.find(x => x.id === id); if (!r) return;
